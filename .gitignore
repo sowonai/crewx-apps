@@ -1,0 +1,10 @@
+node_modules/
+dist/
+/travel-map/ui/index.html
+/crewx-slide/ui/index.html
+/spreadsheet/ui/index.html
+/timetable/ui/index.html
+/relation-map/ui/index.html
+**/ui/view.html
+package-lock.json
+.DS_Store

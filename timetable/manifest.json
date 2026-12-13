@@ -1,0 +1,492 @@
+{
+  "icon": "icon.svg",
+  "manifest_version": "0.3",
+  "name": "timetable",
+  "display_name": "Timetable",
+  "version": "0.1.0",
+  "description": "A timetable app that edits a daily circular timetable and a weekly class schedule from Markdown source files.",
+  "_meta": {
+    "dev.crewx": {
+      "definitionVersion": 1,
+      "usage": "window",
+      "entry": "ui/index.html",
+      "initialState": {
+        "path": "ui/state.json"
+      },
+      "surfaces": [
+        "inline",
+        "panel"
+      ],
+      "size": {
+        "height": 320
+      },
+      "files": {
+        "root": "docs/timetables"
+      },
+      "share": {
+        "view": true
+      },
+      "stateProjection": {
+        "allow": [
+          "documents",
+          "selectedId",
+          "title",
+          "type",
+          "theme",
+          "version",
+          "entries"
+        ]
+      },
+      "actions": [
+        {
+          "actionId": "load",
+          "confirmation": "none",
+          "capability": "timetable.read",
+          "mutation": true,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "minLength": 35,
+                "maxLength": 35
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "resultProjection": {
+            "allow": [
+              "documents",
+              "selectedId",
+              "title",
+              "type",
+              "theme",
+              "version",
+              "entries"
+            ]
+          },
+          "backend": {
+            "type": "skill",
+            "command": [
+              "timetable",
+              "app"
+            ]
+          },
+          "_meta": {
+            "description": "Load a timetable or select a saved timetable."
+          }
+        },
+        {
+          "actionId": "create_timetable",
+          "confirmation": "none",
+          "capability": "timetable.write",
+          "mutation": true,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "daily",
+                  "weekly"
+                ]
+              }
+            },
+            "required": [
+              "title",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "resultProjection": {
+            "allow": [
+              "documents",
+              "selectedId",
+              "title",
+              "type",
+              "theme",
+              "version",
+              "entries"
+            ]
+          },
+          "backend": {
+            "type": "skill",
+            "command": [
+              "timetable",
+              "app"
+            ]
+          },
+          "_meta": {
+            "description": "Create a daily or weekly timetable."
+          }
+        },
+        {
+          "actionId": "rename_timetable",
+          "confirmation": "none",
+          "capability": "timetable.write",
+          "mutation": true,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "minLength": 35,
+                "maxLength": 35
+              },
+              "expectedVersion": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            },
+            "required": [
+              "documentId",
+              "expectedVersion",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "resultProjection": {
+            "allow": [
+              "documents",
+              "selectedId",
+              "title",
+              "type",
+              "theme",
+              "version",
+              "entries"
+            ]
+          },
+          "backend": {
+            "type": "skill",
+            "command": [
+              "timetable",
+              "app"
+            ]
+          },
+          "_meta": {
+            "description": "Rename a timetable using its current version."
+          }
+        },
+        {
+          "actionId": "delete_timetable",
+          "confirmation": "native",
+          "capability": "timetable.write",
+          "mutation": true,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "minLength": 35,
+                "maxLength": 35
+              },
+              "expectedVersion": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "documentId",
+              "expectedVersion"
+            ],
+            "additionalProperties": false
+          },
+          "resultProjection": {
+            "allow": [
+              "documents",
+              "selectedId",
+              "title",
+              "type",
+              "theme",
+              "version",
+              "entries"
+            ]
+          },
+          "backend": {
+            "type": "skill",
+            "command": [
+              "timetable",
+              "app"
+            ]
+          },
+          "_meta": {
+            "description": "Delete a timetable using its current version."
+          }
+        },
+        {
+          "actionId": "upsert_entry",
+          "confirmation": "none",
+          "capability": "timetable.write",
+          "mutation": true,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "minLength": 35,
+                "maxLength": 35
+              },
+              "expectedVersion": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "id": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 10
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu",
+                    "fri",
+                    "sat",
+                    "sun"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 7
+              },
+              "start": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 5
+              },
+              "end": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 5
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "location": {
+                "type": "string",
+                "maxLength": 80
+              }
+            },
+            "required": [
+              "documentId",
+              "expectedVersion",
+              "start",
+              "end",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "resultProjection": {
+            "allow": [
+              "documents",
+              "selectedId",
+              "title",
+              "type",
+              "theme",
+              "version",
+              "entries"
+            ]
+          },
+          "backend": {
+            "type": "skill",
+            "command": [
+              "timetable",
+              "app"
+            ]
+          },
+          "_meta": {
+            "description": "Add or update a timetable entry."
+          }
+        },
+        {
+          "actionId": "delete_entry",
+          "confirmation": "none",
+          "capability": "timetable.write",
+          "mutation": true,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "minLength": 35,
+                "maxLength": 35
+              },
+              "expectedVersion": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "entryId": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 10
+              }
+            },
+            "required": [
+              "documentId",
+              "expectedVersion",
+              "entryId"
+            ],
+            "additionalProperties": false
+          },
+          "resultProjection": {
+            "allow": [
+              "documents",
+              "selectedId",
+              "title",
+              "type",
+              "theme",
+              "version",
+              "entries"
+            ]
+          },
+          "backend": {
+            "type": "skill",
+            "command": [
+              "timetable",
+              "app"
+            ]
+          },
+          "_meta": {
+            "description": "Delete a timetable entry by its current row id."
+          }
+        },
+        {
+          "actionId": "replace_markdown",
+          "confirmation": "none",
+          "capability": "timetable.write",
+          "mutation": true,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "minLength": 35,
+                "maxLength": 35
+              },
+              "expectedVersion": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "markdown": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "documentId",
+              "expectedVersion",
+              "markdown"
+            ],
+            "additionalProperties": false
+          },
+          "resultProjection": {
+            "allow": [
+              "documents",
+              "selectedId",
+              "title",
+              "type",
+              "theme",
+              "version",
+              "entries"
+            ]
+          },
+          "backend": {
+            "type": "skill",
+            "command": [
+              "timetable",
+              "app"
+            ]
+          },
+          "_meta": {
+            "description": "Replace a timetable document with validated Markdown."
+          }
+        },
+        {
+          "actionId": "set_theme",
+          "confirmation": "none",
+          "capability": "timetable.write",
+          "mutation": true,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "minLength": 35,
+                "maxLength": 35
+              },
+              "expectedVersion": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "theme": {
+                "type": "string",
+                "enum": [
+                  "simple",
+                  "berry",
+                  "bear",
+                  "night",
+                  "unicorn",
+                  "chick",
+                  "pinkcat",
+                  "blossom",
+                  "ocean",
+                  "cheese",
+                  "bunny",
+                  "dino"
+                ]
+              }
+            },
+            "required": [
+              "documentId",
+              "expectedVersion",
+              "theme"
+            ],
+            "additionalProperties": false
+          },
+          "resultProjection": {
+            "allow": [
+              "documents",
+              "selectedId",
+              "title",
+              "type",
+              "theme",
+              "version",
+              "entries"
+            ]
+          },
+          "backend": {
+            "type": "skill",
+            "command": [
+              "timetable",
+              "app"
+            ]
+          },
+          "_meta": {
+            "description": "Set the visual theme of a timetable."
+          }
+        }
+      ]
+    }
+  }
+}

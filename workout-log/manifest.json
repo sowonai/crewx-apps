@@ -1,0 +1,43 @@
+{
+  "icon": "icon.svg",
+  "manifest_version": "0.3",
+  "name": "workout-log",
+  "display_name": "Workout Log",
+  "version": "0.1.0",
+  "description": "Log gym workouts: build routines, track sets with kg and reps, and keep a history that agents can read.",
+  "_meta": {
+    "dev.crewx": {
+      "definitionVersion": 2,
+      "tone": "blue",
+      "share": {
+        "view": true
+      },
+      "entry": "ui/index.html",
+      "usage": "window",
+      "surfaces": [
+        "inline",
+        "panel"
+      ],
+      "size": {
+        "height": 720
+      },
+      "initialState": {
+        "path": "ui/state.json"
+      },
+      "stateProjection": {
+        "allow": [
+          "routines",
+          "history",
+          "activeTitle",
+          "activeStartedAt",
+          "activeRoutineId",
+          "activeExercises",
+          "customExercises"
+        ]
+      },
+      "files": {
+        "root": "docs/apps/workout-log"
+      }
+    }
+  }
+}

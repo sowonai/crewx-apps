@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spreadsheet</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172231; background: #fff; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-width: 0; min-height: 100%; margin: 0; overflow-x: hidden; }
+    body { font-size: 13px; line-height: 1.45; }
+    button { font: inherit; }
+    #app-shell { display: flex; flex-direction: column; width: 100%; min-width: 0; height: 100vh; min-height: 100vh; background: #fff; }
+    [hidden] { display: none !important; }
+    .page { width: min(100%, 920px); min-width: 0; margin: 0 auto; padding: 20px; }
+    .eyebrow { margin: 0 0 6px; color: #18794e; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -.02em; }
+    h2 { margin: 0 0 10px; font-size: 14px; }
+    h3 { margin: 0 0 6px; font-size: 12px; }
+    p { margin: 7px 0; }
+    .muted, .empty-list { color: #64748b; }
+    .intro { margin-bottom: 18px; }
+    .notice { margin: 12px 0 0; padding: 10px 12px; border: 1px solid #f3d28c; border-radius: 8px; background: #fff8e8; color: #6b4a07; overflow-wrap: anywhere; }
+    .notice[data-kind="error"] { border-color: #f4b8b8; background: #fff1f1; color: #8b2020; }
+    .drop-zone { display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0; padding: 18px; border: 1.5px dashed #9ccab0; border-radius: 12px; background: #f7fcf8; color: #20382b; cursor: pointer; transition: background .15s, border-color .15s; }
+    .drop-zone:hover, .drop-zone.dragover { border-color: #17824e; background: #eff9f2; }
+    .drop-icon { display: grid; flex: none; width: 42px; height: 42px; place-items: center; border-radius: 10px; background: #e3f4e9; color: #16794a; font-size: 19px; font-weight: 700; }
+    .drop-copy { flex: 1 1 auto; min-width: 0; }
+    .drop-copy strong { display: block; font-size: 14px; }
+    .drop-copy small { display: block; margin-top: 3px; color: #64748b; overflow-wrap: anywhere; }
+    .primary, .secondary { min-height: 34px; padding: 7px 12px; border: 1px solid #17794b; border-radius: 7px; background: #17794b; color: #fff; font-weight: 650; cursor: pointer; white-space: nowrap; }
+    .secondary { border-color: #cbd5e1; background: #fff; color: #334155; }
+    .primary:hover { background: #12653e; }
+    .secondary:hover { background: #f8fafc; }
+    .safe-note { margin: 9px 0 18px; color: #64748b; font-size: 12px; }
+    .list-section { margin-top: 16px; min-width: 0; }
+    .list-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 7px; }
+    .list-title h2 { margin: 0; }
+    .list-box { max-height: 220px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 9px; }
+    .file-row { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 10px; border: 0; border-bottom: 1px solid #eef2f6; background: #fff; color: inherit; text-align: left; cursor: pointer; }
+    .file-row:last-child { border-bottom: 0; }
+    .file-row:hover { background: #f8fafc; }
+    .file-mark { display: grid; flex: none; width: 34px; height: 34px; place-items: center; border: 1px solid #c9e8d3; border-radius: 7px; background: #f0faf3; color: #18794e; font-size: 9px; font-weight: 800; }
+    .file-mark.saved { border-color: #d8e1f1; background: #f3f6fb; color: #355e9a; }
+    .file-info { display: flex; flex: 1; flex-direction: column; min-width: 0; gap: 2px; }
+    .file-info strong, .file-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-info strong { font-size: 12px; }
+    .file-info small { color: #64748b; font-size: 11px; }
+    .chevron { flex: none; color: #94a3b8; font-size: 21px; line-height: 1; }
+    .empty-list { margin: 0; padding: 14px 12px; font-size: 12px; }
+    .loading { display: grid; flex: 1; place-content: center; min-height: 360px; padding: 24px; text-align: center; }
+    .spinner { width: 26px; height: 26px; margin: 0 auto 12px; border: 3px solid #dbece1; border-top-color: #18794e; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .viewer { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; min-height: 0; }
+    .viewer-head { position: relative; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; padding: 8px 12px; border-bottom: 1px solid #e2e8f0; }
+    .viewer-head .secondary { min-height: 30px; padding: 5px 9px; }
+    #selected-name { flex: 1; min-width: 0; overflow: hidden; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .dirty-state { flex: none; padding: 4px 7px; border: 1px solid #f1c47a; border-radius: 5px; background: #fff7e5; color: #80530a; font-size: 10px; font-weight: 700; }
+    #save-workbook { flex: none; }
+    .report-control { position: relative; flex: none; }
+    .report-toggle { display: inline-flex; align-items: center; gap: 6px; }
+    .report-info-icon { display: none; font-size: 14px; line-height: 1; }
+    .report-badge { padding: 1px 6px; border: 1px solid #f2c98c; border-radius: 999px; background: #fff3df; color: #955311; font-size: 10px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+    .report-popover { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: min(640px, calc(100vw - 24px)); max-height: min(60vh, 520px); overflow: auto; padding: 12px; border: 1px solid #dbe3eb; border-radius: 12px; background: #fff; box-shadow: 0 16px 42px rgb(15 23 42 / 20%); }
+    .report-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px solid #e8edf2; }
+    .report-head-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; min-width: 0; }
+    .report-head strong { font-size: 12px; }
+    .report-head small { color: #64748b; }
+    .report-close { display: grid; flex: none; width: 28px; height: 28px; place-items: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #475569; font-size: 20px; line-height: 1; cursor: pointer; }
+    .report-close:hover { background: #f1f5f9; }
+    .share-dialog { width: min(100% - 24px, 440px); max-height: min(80vh, 620px); padding: 18px; border: 1px solid #dbe3eb; border-radius: 14px; color: inherit; box-shadow: 0 20px 60px rgb(15 23 42 / 24%); }
+    .share-dialog::backdrop { background: rgb(15 23 42 / 36%); }
+    .share-dialog h2 { margin: 0; font-size: 16px; }
+    .share-dialog p { margin: 7px 0 12px; color: #64748b; font-size: 12px; }
+    .share-sheet-options { display: grid; gap: 7px; max-height: min(48vh, 380px); overflow: auto; padding: 2px; }
+    .share-sheet-option { display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 7px 9px; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; overflow-wrap: anywhere; }
+    .share-sheet-option input { flex: none; width: 16px; height: 16px; accent-color: #17794b; }
+    .share-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .confirm-dialog { width: min(100% - 24px, 440px); max-height: min(80vh, 620px); padding: 18px; border: 1px solid #dbe3eb; border-radius: 14px; color: inherit; box-shadow: 0 20px 60px rgb(15 23 42 / 24%); }
+    .confirm-dialog::backdrop { background: rgb(15 23 42 / 36%); }
+    .confirm-dialog h2 { margin: 0; font-size: 16px; }
+    .confirm-dialog p { margin: 7px 0 12px; color: #64748b; font-size: 12px; }
+    .share-icon { display: none; }
+    .report-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .report-columns section { min-width: 0; }
+    .report-columns p { margin: 4px 0 6px; color: #475569; font-size: 11px; overflow-wrap: anywhere; }
+    .report-columns .muted { color: #64748b; }
+    .compact { margin: 5px 0; padding-left: 17px; color: #334155; font-size: 11px; }
+    .compact li { margin: 3px 0; overflow-wrap: anywhere; }
+    .compact li span { display: block; color: #64748b; }
+    .compact code { overflow-wrap: anywhere; }
+    .grid-frame { flex: 1 1 0; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+    #ironcalc-root { width: 100%; min-width: 0; height: 100%; min-height: 0; }
+    #ironcalc-root > div { width: 100%; min-width: 0; height: 100%; min-height: 0; }
+    .status { padding: 6px 12px; border-top: 1px solid #e2e8f0; background: #f8fafc; color: #536273; font-size: 11px; overflow-wrap: anywhere; }
+    .status[data-kind="error"] { color: #9b1c1c; }
+    .footer { display: flex; justify-content: flex-end; padding: 6px 12px; color: #64748b; font-size: 10px; }
+    @media (max-width: 600px) {
+      .page { padding: 15px; }
+      .drop-zone { align-items: flex-start; flex-wrap: wrap; gap: 10px; padding: 13px; }
+      .drop-icon { width: 36px; height: 36px; }
+      .drop-copy { flex-basis: calc(100% - 50px); }
+      .drop-zone .primary { margin-left: 46px; }
+      .report-toggle { width: 30px; min-width: 30px; justify-content: center; padding: 4px !important; }
+      .report-info-icon { display: inline; }
+      .report-button-label { display: none; }
+      .report-badge { position: absolute; top: -7px; right: -9px; max-width: 150px; padding: 1px 5px; font-size: 9px; }
+      .report-popover { position: fixed; inset: auto 0 0; width: 100vw; max-width: 100vw; max-height: 60vh; max-height: 60dvh; border-radius: 14px 14px 0 0; }
+      .report-columns { grid-template-columns: 1fr; gap: 10px; }
+      .dirty-state { order: 5; flex-basis: 100%; }
+      #save-workbook { width: 30px; min-width: 30px; padding: 4px !important; }
+      .save-label { display: none; }
+      .share-label { display: none; }
+      .share-icon { display: inline; }
+      #share-workbook { width: 30px; min-width: 30px; padding: 4px !important; }
+    }
+  </style>
+  <style data-ironcalc></style>
+</head>
+<body>
+  <main id="app-shell">
+    <!-- Outside both screens on purpose: a notice raised while a workbook is open (share, save) must still show. -->
+    <div id="notice" class="notice" role="alert" hidden></div>
+    <section id="home" class="page">
+      <div class="intro">
+        <p class="eyebrow" data-i18n="eyebrow">Import XLSX</p>
+        <h1 data-i18n="heading">Open an Excel workbook</h1>
+        <p class="muted" data-i18n="intro">Review the imported copy, edit cells, and save your changes.</p>
+      </div>
+      <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Drop an Excel file here" data-i18n-aria-label="dropZoneLabel">
+        <span class="drop-icon" aria-hidden="true">↓</span>
+        <span class="drop-copy"><strong data-i18n="dropTitle">Drop an .xlsx file here</strong><small data-i18n="dropHint">XLSX without a password · up to 20 MiB</small></span>
+        <button id="file-pick" class="primary" type="button" data-i18n="pickFile">Choose file</button>
+      </div>
+      <input id="file-input" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      <p class="safe-note" data-i18n="safeNote">The original XLSX stays unchanged. Press Save to store edits in the imported copy.</p>
+
+      <section class="list-section" aria-labelledby="workspace-title">
+        <div class="list-title"><h2 id="workspace-title" data-i18n="workspaceFilesTitle">.xlsx files in this workspace</h2><small class="muted" data-i18n="workspaceFilesLimit">Up to 200</small></div>
+        <div id="workspace-files" class="list-box" aria-live="polite"><p class="empty-list" data-i18n="workspaceFilesLoading">Loading the file list…</p></div>
+      </section>
+      <section class="list-section" aria-labelledby="previous-title">
+        <div class="list-title"><h2 id="previous-title" data-i18n="previousTitle">Previously imported workbooks</h2></div>
+        <div id="previous-workbooks" class="list-box" aria-live="polite"><p class="empty-list" data-i18n="previousLoading">Loading the workbook list…</p></div>
+      </section>
+    </section>
+
+    <section id="loading" class="loading" hidden aria-live="polite">
+      <div><div class="spinner" aria-hidden="true"></div><strong id="loading-label">Importing…</strong><p class="muted" data-i18n="loadingNote">Preparing the workbook. The original file stays unchanged.</p></div>
+    </section>
+
+    <section id="viewer" class="viewer" hidden>
+      <div class="viewer-head">
+        <button id="back-to-picker" class="secondary" type="button" data-i18n="otherFile">Other file</button>
+        <span id="selected-name"></span>
+        <button id="save-workbook" class="primary" type="button" aria-label="Save" data-i18n-aria-label="saveWorkbook" disabled><span aria-hidden="true">✓</span><span class="save-label" data-i18n="saveWorkbook">Save</span></button>
+        <span id="dirty-state" class="dirty-state" role="status" aria-live="polite" data-i18n="unsavedChanges" hidden>Unsaved changes</span>
+        <button id="share-workbook" class="secondary" type="button" aria-label="Share" data-i18n-aria-label="shareWorkbook" hidden><span class="share-icon" aria-hidden="true">↗</span><span class="share-label" data-i18n="shareWorkbook">Share</span></button>
+        <div class="report-control">
+          <button id="report-toggle" class="secondary report-toggle" type="button" aria-label="Import results" data-i18n-aria-label="importResult" aria-haspopup="dialog" aria-expanded="false" aria-controls="import-report-popover">
+            <span class="report-info-icon" aria-hidden="true">ⓘ</span>
+            <span class="report-button-label" data-i18n="importResult">Import results</span>
+            <span id="report-badge" class="report-badge" hidden></span>
+          </button>
+          <section id="import-report-popover" class="report-popover" role="dialog" aria-labelledby="report-title" hidden>
+            <div class="report-head">
+              <div class="report-head-copy"><strong id="report-title" data-i18n="importResult">Import results</strong><small data-i18n="originalUnchanged">The original file was not changed.</small></div>
+              <button id="close-import-report" class="report-close" type="button" aria-label="Close import results" data-i18n-aria-label="importResultClose">×</button>
+            </div>
+            <div id="import-report"><p class="muted" data-i18n="reportLoading">Loading the results…</p></div>
+          </section>
+        </div>
+      </div>
+      <div class="grid-frame"><div id="ironcalc-root" aria-label="IronCalc workbook" data-i18n-aria-label="gridLabel"></div></div>
+      <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+    </section>
+    <footer id="footer" class="footer" hidden>Powered by IronCalc</footer>
+  </main>
+  <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">
+    <h2 id="share-title" data-i18n="sharePickerTitle">Choose sheets to share</h2>
+    <p data-i18n="sharePickerHint">Only the displayed values from checked sheets will be shared.</p>
+    <div id="share-sheet-options" class="share-sheet-options"></div>
+    <div class="share-actions">
+      <button id="share-cancel" class="secondary" type="button" data-i18n="shareCancel">Cancel</button>
+      <button id="share-selected" class="primary" type="button" data-i18n="shareSelected">Share selected sheets</button>
+    </div>
+  </dialog>
+  <dialog id="unsaved-dialog" class="confirm-dialog" aria-labelledby="unsaved-title">
+    <h2 id="unsaved-title" data-i18n="unsavedDialogTitle">Unsaved changes</h2>
+    <p data-i18n="unsavedDialogBody">Would you like to save your changes before switching workbooks?</p>
+    <div class="share-actions">
+      <button id="keep-editing" class="secondary" type="button" data-i18n="keepEditing">Keep editing</button>
+      <button id="discard-changes" class="secondary" type="button" data-i18n="discardChanges">Discard changes</button>
+      <button id="save-and-continue" class="primary" type="button" data-i18n="saveAndContinue">Save and continue</button>
+    </div>
+  </dialog>
+  <dialog id="conflict-dialog" class="confirm-dialog" aria-labelledby="conflict-title">
+    <h2 id="conflict-title" data-i18n="conflictDialogTitle">Workbook changed in another window</h2>
+    <p data-i18n="conflictDialogBody">The copy on disk changed after this screen opened. Reload it or keep editing this copy.</p>
+    <div class="share-actions">
+      <button id="conflict-keep-editing" class="secondary" type="button" data-i18n="keepEditing">Keep editing</button>
+      <button id="reload-workbook" class="primary" type="button" data-i18n="reloadWorkbook">Reload</button>
+    </div>
+  </dialog>
+  <script type="application/octet-stream" id="ironcalc-wasm-gzip">__IRONCALC_WASM_GZIP_BASE64__</script>
+  <script data-app></script>
+</body>
+</html>

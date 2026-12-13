@@ -1,0 +1,1781 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Slides</title>
+    <style>
+      :root {
+        --surface: #ffffff;
+        --canvas-bg: #f9fbfd;
+        --toolbar: #edf2fa;
+        --hover: rgba(68, 71, 70, 0.08);
+        --pressed: #d3e3fd;
+        --on-pressed: #041e49;
+        --text: #1f1f1f;
+        --icon: #444746;
+        --outline: #747775;
+        --outline-variant: #c4c7c5;
+        --primary: #0b57d0;
+        --tonal: #c2e7ff;
+        --on-tonal: #001d35;
+        --snackbar: #303030;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+          "Malgun Gothic", "Segoe UI", sans-serif;
+        color: var(--text);
+        background: var(--surface);
+        font-size: 13px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-width: 0;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: 1px solid var(--outline-variant);
+        border-radius: 16px;
+        padding: 6px 14px;
+        color: var(--text);
+        background: var(--surface);
+        min-height: 32px;
+      }
+      button:hover:enabled {
+        background: var(--hover);
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+      .primary {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+      }
+      .primary:hover:enabled {
+        background: #0a4cb3;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        border: 1px solid var(--outline-variant);
+        border-radius: 6px;
+        padding: 8px;
+        color: var(--text);
+        background: white;
+      }
+      textarea {
+        resize: vertical;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 18px;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      small,
+      .muted {
+        color: #64748b;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+      }
+      #canvas svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        overflow: visible;
+      }
+      #canvas [data-element] {
+        cursor: move;
+      }
+      .selection > rect:first-child {
+        pointer-events: none;
+      }
+      .inline-editor {
+        position: absolute;
+        z-index: 2;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        outline: 2px solid var(--primary);
+        background: #ffffffdd;
+        resize: none;
+        user-select: text;
+      }
+      .fields {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: 1fr 1fr;
+      }
+      .fields select {
+        padding: 8px 4px;
+      }
+      .fields input[type="color"] {
+        height: 35px;
+        padding: 3px;
+      }
+      .fields .span {
+        grid-column: 1/-1;
+      }
+      #home {
+        padding: 10px 18px 14px;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      #home-header,
+      #home-actions,
+      #template-band-head,
+      #library-header,
+      #library-title {
+        display: flex;
+        align-items: center;
+      }
+      #home-header,
+      #library-header {
+        justify-content: space-between;
+        gap: 10px;
+      }
+      #home-header {
+        margin-bottom: 6px;
+        min-height: 30px;
+      }
+      #home h1 {
+        font-size: 16px;
+        line-height: 1.25;
+      }
+      #home-actions {
+        gap: 8px;
+      }
+      #status {
+        margin: 0;
+        font-size: 11px;
+      }
+      #status:empty {
+        display: none;
+      }
+      #import-home,
+      #refresh-list {
+        min-height: 26px;
+        padding: 3px 10px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      #template-band {
+        min-width: 0;
+        margin: 0 0 8px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        background: #f2f6fc;
+      }
+      #template-band-head {
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 22px;
+      }
+      #template-band h2 {
+        font-size: 13px;
+        line-height: 1.25;
+      }
+      #template-toggle {
+        min-height: 24px;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        line-height: 1;
+      }
+      #templates {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        min-width: 0;
+        max-width: 100%;
+        margin-top: 6px;
+        padding: 0 1px 3px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+      }
+      #templates::-webkit-scrollbar {
+        height: 5px;
+      }
+      #templates::-webkit-scrollbar-thumb {
+        border-radius: 5px;
+        background: #c8d1df;
+      }
+      .template {
+        display: grid;
+        flex: 0 0 142px;
+        align-content: start;
+        gap: 4px;
+        min-width: 142px;
+        min-height: 0;
+        padding: 6px;
+        border: 1px solid var(--outline-variant);
+        border-radius: 8px;
+        background: white;
+        text-align: left;
+      }
+      .template:hover:enabled {
+        border-color: var(--primary);
+        background: white;
+      }
+      .template-preview {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: 4px;
+        background: #e9edf4;
+      }
+      .template-preview svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .template-name {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+      #library-header {
+        min-height: 24px;
+      }
+      #library-title {
+        min-width: 0;
+        gap: 7px;
+      }
+      #library-title h2 {
+        font-size: 15px;
+        line-height: 1.25;
+      }
+      #deck-count {
+        color: #64748b;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      #library {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px 12px;
+        min-width: 0;
+        margin-top: 6px;
+      }
+      .deck-card {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+        border: 1px solid var(--outline-variant);
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        color: var(--text);
+        text-align: left;
+      }
+      .deck-card:hover:enabled {
+        border-color: var(--primary);
+        background: white;
+      }
+      .deck-cover {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        padding: 10px;
+        border-bottom: 1px solid #e7ecf5;
+        background: linear-gradient(135deg, #f2f6ff, #e7effb);
+      }
+      .deck-cover-title {
+        display: -webkit-box;
+        max-width: 20em;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        color: #253b61;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.3;
+        text-align: center;
+        overflow-wrap: anywhere;
+      }
+      .deck-card-body {
+        display: grid;
+        gap: 4px;
+        min-width: 0;
+        padding: 7px 8px 8px;
+      }
+      .deck-card-title {
+        display: block;
+        overflow: hidden;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.25;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .deck-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-width: 0;
+        font-size: 10px;
+        line-height: 1.3;
+      }
+      .deck-card-meta {
+        min-width: 0;
+        overflow: hidden;
+        color: #64748b;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .deck-card-open {
+        flex: none;
+        color: var(--primary);
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .library-empty {
+        grid-column: 1 / -1;
+        padding: 10px 0;
+        line-height: 1.5;
+      }
+      dialog {
+        width: min(900px, calc(100vw - 24px));
+        max-height: calc(100dvh - 24px);
+        padding: 0;
+        border: 1px solid var(--outline-variant);
+        border-radius: 12px;
+        box-shadow: 0 20px 70px #172b4d44;
+        color: var(--text);
+        background: white;
+        overflow: hidden;
+      }
+      dialog::backdrop {
+        background: #172b4d70;
+      }
+      .dialog-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 13px 16px;
+        border-bottom: 1px solid #e3e7f0;
+        gap: 10px;
+      }
+      .dialog-head h2 {
+        font-size: 15px;
+      }
+      .dialog-body {
+        padding: 16px;
+        overflow: auto;
+        max-height: calc(100dvh - 110px);
+      }
+      .dialog-body p {
+        margin-bottom: 12px;
+        line-height: 1.6;
+      }
+      .dialog-body pre {
+        padding: 12px;
+        margin: 12px 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #f6f8fc;
+        border: 1px solid #e3e8f0;
+        border-radius: 8px;
+        max-height: 290px;
+        overflow: auto;
+        font:
+          11px/1.65 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+      }
+      #agent-text {
+        white-space: pre;
+        overflow-wrap: normal;
+        word-break: normal;
+        overflow-x: auto;
+      }
+      summary {
+        cursor: pointer;
+        padding: 8px;
+      }
+      #agent-picker {
+        max-width: 240px;
+      }
+      #agent-image {
+        display: block;
+        max-width: 100%;
+        margin-top: 12px;
+        border: 1px solid var(--outline-variant);
+      }
+      #image-status {
+        font-size: 12px;
+        margin-top: 9px;
+      }
+      #image-status[data-stale="true"] {
+        color: #a16207;
+      }
+      #result-path {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        font-size: 12px;
+      }
+      #present {
+        background: #0d1527;
+        color: white;
+        min-height: 600px;
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+      #present-stage {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 360px;
+      }
+      #present-stage svg {
+        max-width: 100%;
+        max-height: 70vh;
+        display: block;
+        box-shadow: 0 12px 40px #0005;
+        background: white;
+      }
+      #present-controls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .file-note {
+        margin: 13px 0;
+        color: #64748b;
+        line-height: 1.6;
+        font-size: 12px;
+      }
+      @media (max-width: 1000px) {
+        #library {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 760px) {
+        #home {
+          padding: 10px 16px 14px;
+        }
+        .fields {
+          grid-template-columns: 1fr 1fr;
+        }
+        #present {
+          min-height: 440px;
+        }
+        #present-stage {
+          min-height: 280px;
+        }
+      }
+      @media (max-width: 440px) {
+        .dialog-head,
+        .dialog-body {
+          padding: 12px;
+        }
+        #home {
+          padding: 10px 12px 14px;
+        }
+        #home-header,
+        #library-header {
+          gap: 6px;
+        }
+        #home-actions {
+          gap: 5px;
+        }
+        #status {
+          font-size: 10px;
+        }
+      }
+      /* The workspace consumes the actual iframe height, including short windows. */
+      html {
+        height: 100%;
+      }
+      body {
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      #home {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+      #workspace {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .fields {
+        grid-template-columns: 1fr 1fr;
+      }
+      .fields .span {
+        grid-column: 1/-1;
+      }
+      #present {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      #present-stage {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+      #present-stage svg {
+        max-height: 100%;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      @media (max-width: 760px) {
+        body {
+          height: auto;
+          min-height: 100dvh;
+          overflow: auto;
+        }
+        #home {
+          flex: none;
+          overflow: visible;
+        }
+        #workspace {
+          flex: none;
+        }
+        #library {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        #present {
+          height: 100dvh;
+          min-height: 0;
+        }
+      }
+      @media (max-width: 440px) {
+        #library {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .agent-pulse { animation: agent-highlight 1.5s ease-out; }
+      @keyframes agent-highlight { 0%, 35% { opacity: 1; } 100% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .agent-pulse { display: none; } }
+      /* ===== Editor chrome: Google Slides look ===== */
+      #status {
+        margin: 6px 0 0;
+        font-size: 12px;
+        color: var(--icon);
+      }
+      #status:empty {
+        display: none;
+      }
+      #toolbar {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        flex: none;
+        height: 40px;
+        margin: 8px 12px;
+        padding: 0 8px;
+        background: var(--toolbar);
+        border: 0;
+        border-radius: 24px;
+        white-space: nowrap;
+      }
+      #toolbar button {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex: none;
+        height: 32px;
+        min-height: 32px;
+        padding: 0 6px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--text);
+        font-size: 13px;
+      }
+      #toolbar button:hover:enabled {
+        background: var(--hover);
+      }
+      #toolbar button[aria-expanded="true"],
+      #toolbar button[aria-pressed="true"] {
+        background: var(--pressed);
+        color: var(--on-pressed);
+      }
+      #toolbar svg {
+        width: 20px;
+        height: 20px;
+        flex: none;
+        fill: currentColor;
+      }
+      #toolbar .icon-btn {
+        width: 32px;
+        padding: 0;
+        color: var(--icon);
+      }
+      #toolbar .pill {
+        padding: 0 14px 0 10px;
+        border-radius: 16px;
+        font-weight: 500;
+      }
+      #toolbar .pill-outline {
+        border: 1px solid var(--outline);
+      }
+      #toolbar .pill-tonal {
+        background: var(--tonal);
+        color: var(--on-tonal);
+      }
+      #toolbar .pill-tonal:hover:enabled {
+        background: var(--tonal);
+        box-shadow: inset 0 0 0 40px var(--hover);
+      }
+      #toolbar .spacer {
+        flex: 1 1 0;
+        min-width: 4px;
+      }
+      .separator {
+        flex: none;
+        width: 1px;
+        height: 20px;
+        margin: 0 2px;
+        background: var(--outline-variant);
+      }
+      /* The toolbar fits itself: the script gives .fit-hide to what does not fit (see toolbar-fit.mjs). */
+      .fit-hide {
+        display: none !important;
+      }
+      #toolbar[data-fit]:not([data-fit="0"]) .pill,
+      #toolbar[data-fit]:not([data-fit="0"]) #format-toggle {
+        width: 32px;
+        padding: 0;
+      }
+      #toolbar[data-fit="7"] #save-button,
+      #toolbar[data-fit="8"] #save-button {
+        width: 32px;
+        padding: 0;
+      }
+      #toolbar #save-button {
+        width: auto;
+        padding: 0 10px;
+        color: var(--icon);
+      }
+      #toolbar #save-button:disabled {
+        opacity: 1;
+        cursor: default;
+      }
+      #toolbar #save-button[data-kind="dirty"] {
+        color: var(--text);
+        font-weight: 500;
+      }
+      #toolbar #save-button[data-kind="conflict"],
+      #toolbar #save-button[data-kind="failed"] {
+        color: #b3261e;
+      }
+      #save-label {
+        /* The same width for saved / dirty / saving: the toolbar does not jump when you edit. */
+        display: inline-block;
+        min-width: 4.5em;
+        text-align: left;
+      }
+      #save-button .save-icon-dirty {
+        display: none;
+      }
+      #save-button[data-icon="dirty"] .save-icon-saved {
+        display: none;
+      }
+      #save-button[data-icon="dirty"] .save-icon-dirty {
+        display: block;
+      }
+      #toolbar #save-button[data-share="failed"]::after {
+        content: "!";
+        position: absolute;
+        left: 20px;
+        top: 1px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #f9ab00;
+        color: #202124;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 14px;
+        text-align: center;
+      }
+      #menu {
+        position: fixed;
+        z-index: 10;
+        min-width: 210px;
+        max-width: calc(100vw - 20px);
+        max-height: 330px;
+        overflow: auto;
+        padding: 8px 0;
+        background: var(--surface);
+        border: 0;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      }
+      #menu button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 32px;
+        padding: 6px 16px;
+        text-align: left;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--text);
+        font-size: 13px;
+      }
+      #menu button:hover:enabled,
+      #menu button:focus-visible {
+        background: var(--hover);
+      }
+      #menu small {
+        display: block;
+        font-size: 11px;
+        color: var(--icon);
+      }
+      .editor {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 160px minmax(0, 1fr);
+        background: var(--canvas-bg);
+      }
+      #rail {
+        min-height: 0;
+        overflow: hidden;
+        display: grid;
+        grid-template-rows: minmax(0, 1fr);
+      }
+      #slide-list {
+        position: relative;
+        min-height: 0;
+        min-width: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 8px 8px 12px;
+        scrollbar-gutter: stable;
+      }
+      .film-item {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .film-num {
+        flex: none;
+        width: 18px;
+        padding-top: 2px;
+        font-size: 12px;
+        color: var(--icon);
+        text-align: right;
+      }
+      .thumb {
+        flex: 1;
+        min-width: 0;
+        display: block;
+        padding: 0;
+        margin: 2px;
+        min-height: 0;
+        border: 1px solid var(--outline-variant);
+        border-radius: 8px;
+        overflow: hidden;
+        background: white;
+      }
+      .thumb:hover:enabled {
+        background: white;
+      }
+      .thumb[aria-current="true"] {
+        margin: 0;
+        border: 3px solid var(--primary);
+      }
+      .thumb svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      #center {
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 0 12px 0 4px;
+      }
+      #stage {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px 12px;
+      }
+      #canvas {
+        position: relative;
+        flex: none;
+        max-width: 100%;
+        width: 100%;
+        outline: none;
+        background: white;
+        box-shadow:
+          0 0 0 1px #dadce0,
+          0 1px 3px rgba(60, 64, 67, 0.15);
+        touch-action: none;
+        user-select: none;
+      }
+      #hint {
+        flex: none;
+        margin: 0;
+        padding: 0 4px 8px;
+        font-size: 11px;
+        line-height: 1.4;
+        color: var(--outline);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #format {
+        min-height: 0;
+        overflow: auto;
+        padding: 0 16px 16px;
+        background: var(--surface);
+        border-left: 1px solid #e1e3e1;
+      }
+      .format-head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 0 8px;
+        background: var(--surface);
+      }
+      .format-head h2 {
+        font-size: 13px;
+      }
+      .format-head button {
+        width: 28px;
+        min-height: 28px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        color: var(--icon);
+        font-size: 18px;
+        line-height: 1;
+      }
+      .fields button {
+        align-self: end;
+        border-radius: 8px;
+      }
+      #share-status {
+        margin: 0 0 12px;
+        font-size: 12px;
+        color: var(--icon);
+      }
+      #share-status:empty {
+        display: none;
+      }
+      #share-status[data-kind="failed"] {
+        color: #b3261e;
+      }
+      #toasts {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        z-index: 30;
+        transform: translateX(-50%);
+        width: min(480px, calc(100vw - 24px));
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+      }
+      #toast-info,
+      #toast-alert {
+        display: contents;
+      }
+      .toast {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        background: var(--snackbar);
+        color: #f2f2f2;
+        font-size: 13px;
+        line-height: 1.5;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      }
+      .toast:focus-visible {
+        outline: 2px solid #a8c7fa;
+        outline-offset: 2px;
+      }
+      .toast-text {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .toast button {
+        flex: none;
+        min-height: 28px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: #a8c7fa;
+        font-weight: 500;
+      }
+      .toast button:hover:enabled {
+        background: rgba(168, 199, 250, 0.16);
+      }
+      .toast button:focus-visible {
+        outline-color: #a8c7fa;
+      }
+      .toast .toast-close {
+        width: 28px;
+        padding: 0;
+        border-radius: 50%;
+        color: #f2f2f2;
+        font-size: 18px;
+        line-height: 1;
+      }
+      @media (min-width: 1000px) {
+        #workspace[data-format="open"] .editor {
+          grid-template-columns: 160px minmax(0, 1fr) 260px;
+        }
+      }
+      @media (max-width: 999px) {
+        #format {
+          position: absolute;
+          top: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 6;
+          width: min(260px, 100%);
+          box-shadow: -2px 0 8px rgba(0, 0, 0, 0.12);
+        }
+      }
+      @media (max-width: 760px) {
+        .editor {
+          display: block;
+          flex: none;
+          overflow: visible;
+        }
+        #rail {
+          display: block;
+          overflow: hidden;
+          border-bottom: 1px solid #e1e3e1;
+        }
+        #slide-list {
+          display: flex;
+          gap: 8px;
+          overflow-x: auto;
+          overflow-y: hidden;
+          padding: 8px 12px;
+          scrollbar-gutter: auto;
+        }
+        .film-item {
+          display: block;
+          flex: none;
+          width: 112px;
+          margin: 0;
+        }
+        .film-num {
+          position: absolute;
+          left: 6px;
+          top: 6px;
+          z-index: 1;
+          width: auto;
+          padding: 0 5px;
+          border-radius: 4px;
+          background: rgba(255, 255, 255, 0.9);
+          font-size: 10px;
+          line-height: 16px;
+        }
+        #center {
+          display: block;
+          padding: 0 10px;
+        }
+        #stage {
+          overflow: visible;
+          padding: 12px 0;
+        }
+        #canvas {
+          width: 100%;
+        }
+        #format {
+          position: fixed;
+          top: auto;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 20;
+          width: auto;
+          max-height: min(55dvh, 360px);
+          border-left: 0;
+          border-top: 1px solid #e1e3e1;
+          border-radius: 12px 12px 0 0;
+          box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
+        }
+      }
+      @media (max-width: 440px) {
+        #toolbar {
+          gap: 0;
+          margin: 8px;
+          padding: 0 4px;
+        }
+        #toolbar button {
+          padding: 0 6px;
+        }
+        #toolbar .icon-btn,
+        #toolbar .pill {
+          padding: 0;
+        }
+        .separator {
+          margin: 0 2px;
+        }
+        #hint {
+          display: none;
+        }
+      }
+
+      /* ===== Insert tools: icon tool group, tool mode, flyouts ===== */
+      #toolbar .tool-group,
+      #toolbar .split {
+        display: inline-flex;
+        align-items: center;
+        flex: none;
+      }
+      #toolbar .tool-group {
+        gap: 2px;
+      }
+      #toolbar .split .icon-btn {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+      #toolbar .split-caret {
+        width: 16px;
+        padding: 0;
+        color: var(--icon);
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+      }
+      #toolbar .split-caret svg {
+        width: 16px;
+        height: 16px;
+      }
+      #menu .mi,
+      #popover .mi {
+        /* a 20 px icon in a 24 px column */
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 20px;
+        color: var(--icon);
+      }
+      #menu .mi svg,
+      #popover .mi svg {
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+      }
+      #menu .ml,
+      #popover .ml {
+        flex: 1;
+        min-width: 0;
+      }
+      #menu .mk,
+      #popover .mk {
+        flex: none;
+        display: inline-flex;
+        width: 20px;
+        height: 20px;
+        margin-right: -8px;
+        color: var(--icon);
+      }
+      #menu .mk svg,
+      #popover .mk svg {
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+      }
+      #menu button[aria-expanded="true"] {
+        background: var(--hover);
+      }
+      .menu-sep {
+        height: 1px;
+        margin: 8px 0;
+        background: #e1e3e1;
+      }
+      #popover {
+        position: fixed;
+        z-index: 11;
+        padding: 8px;
+        background: var(--surface);
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        max-width: calc(100vw - 16px);
+        max-height: calc(100dvh - 16px);
+        overflow: auto;
+      }
+      #popover[data-kind="lines"] {
+        min-width: 180px;
+        padding: 8px 0;
+      }
+      #popover[data-kind="lines"] button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 32px;
+        padding: 6px 16px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        text-align: left;
+        color: var(--text);
+        font-size: 13px;
+      }
+      #popover[data-kind="lines"] button:hover:enabled,
+      #popover[data-kind="lines"] button:focus-visible {
+        background: var(--hover);
+      }
+      .pop-group + .pop-group {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #e1e3e1;
+      }
+      .shape-grid {
+        display: grid;
+        grid-template-columns: repeat(var(--cols, 9), 22px);
+        gap: 6px;
+      }
+      #popover .cell {
+        width: 22px;
+        height: 22px;
+        min-height: 22px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        border-radius: 2px;
+        background: transparent;
+        color: var(--text);
+      }
+      #popover .cell:hover:enabled,
+      #popover .cell:focus-visible {
+        border-color: var(--icon);
+        background: transparent;
+        outline: none;
+      }
+      #popover .cell svg {
+        width: 16px;
+        height: 16px;
+      }
+      #popover .icon-outline {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+      }
+      .tp-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 16px);
+        gap: 3px;
+      }
+      #popover .tp-cell {
+        width: 16px;
+        height: 16px;
+        min-height: 16px;
+        padding: 0;
+        border: 1px solid #dadce0;
+        border-radius: 2px;
+        background: var(--surface);
+      }
+      #popover .tp-cell.on {
+        background: var(--pressed);
+        border-color: var(--primary);
+      }
+      #popover .tp-cell:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 1px;
+      }
+      .tp-label {
+        margin-top: 8px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--icon);
+      }
+      #center {
+        position: relative;
+      }
+      #tool-hint {
+        position: absolute;
+        top: 8px;
+        left: 12px;
+        right: 12px;
+        z-index: 5;
+        width: fit-content;
+        margin: 0 auto;
+        max-width: calc(100% - 24px);
+        padding: 6px 14px;
+        border-radius: 16px;
+        background: var(--snackbar);
+        color: #fff;
+        font-size: 12px;
+        line-height: 1.4;
+        text-align: center;
+        pointer-events: none;
+      }
+      #canvas.tool-active,
+      #canvas.tool-active [data-element],
+      #canvas.tool-active [data-handle] {
+        cursor: crosshair !important;
+      }
+      #canvas svg.rubber {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .rubber * {
+        fill: none;
+        stroke: var(--primary);
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .line-hit {
+        vector-effect: non-scaling-stroke;
+      }
+      #video-panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(250px, 310px);
+        gap: 16px;
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        padding: 16px;
+        background: var(--canvas-bg);
+      }
+      .video-main {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+        min-height: 0;
+      }
+      .video-preview-shell {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        min-height: 0;
+      }
+      #video-preview {
+        width: min(100%, 960px);
+        height: auto;
+        max-width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: #101828;
+        box-shadow: 0 0 0 1px #dadce0, 0 4px 16px #172b4d22;
+      }
+      #video-preview svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .video-transport {
+        display: grid;
+        grid-template-columns: auto auto minmax(80px, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .video-transport button {
+        min-width: 66px;
+      }
+      #video-time {
+        font: 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .video-timeline {
+        position: relative;
+        min-width: 0;
+      }
+      #video-ticks {
+        position: absolute;
+        z-index: 0;
+        inset: 0 8px;
+        pointer-events: none;
+      }
+      #video-ticks span {
+        position: absolute;
+        top: 9px;
+        width: 2px;
+        height: 7px;
+        border-radius: 2px;
+        background: #64748b;
+      }
+      #video-scrubber {
+        position: relative;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: 24px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        appearance: none;
+        cursor: ew-resize;
+      }
+      #video-scrubber::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 4px;
+        background: #cbd5e1;
+      }
+      #video-scrubber::-webkit-slider-thumb {
+        width: 14px;
+        height: 14px;
+        margin-top: -5px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--primary);
+        appearance: none;
+      }
+      #video-scrubber::-moz-range-track {
+        height: 4px;
+        border-radius: 4px;
+        background: #cbd5e1;
+      }
+      #video-scrubber::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--primary);
+      }
+      .video-note {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+      .video-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+      }
+      .video-card {
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid var(--outline-variant);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+      .video-card-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .video-card-head h2 {
+        font-size: 14px;
+      }
+      .video-card-head p {
+        margin-top: 3px;
+      }
+      .video-total {
+        flex: none;
+        padding-top: 2px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .video-timing label {
+        margin-top: 12px;
+      }
+      #video-duration {
+        max-width: 112px;
+      }
+      #video-job-status {
+        margin: 12px 0 8px;
+        line-height: 1.5;
+      }
+      .video-progress-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 8px 0 12px;
+      }
+      #video-progress {
+        flex: 1;
+        width: 100%;
+        height: 8px;
+      }
+      #video-export {
+        width: 100%;
+      }
+      .video-result {
+        display: grid;
+        gap: 6px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #e1e3e1;
+        overflow-wrap: anywhere;
+      }
+      .video-result h3 {
+        font-size: 12px;
+      }
+      .video-result p {
+        font-size: 11px;
+        line-height: 1.45;
+      }
+      .video-filename {
+        font-weight: 600;
+      }
+      #video-result-stale[data-stale="true"],
+      .video-error {
+        color: #9a3412;
+      }
+      .video-error {
+        margin-top: 8px;
+        line-height: 1.5;
+      }
+      #video-close {
+        align-self: flex-end;
+      }
+      @media (max-width: 760px) {
+        #video-panel {
+          display: flex;
+          flex-direction: column;
+          overflow: visible;
+          padding: 12px;
+        }
+        .video-main {
+          flex: none;
+        }
+        .video-preview-shell {
+          flex: none;
+          width: 100%;
+        }
+        #video-preview {
+          width: 100%;
+          height: auto;
+        }
+        .video-sidebar {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+        }
+        #video-close {
+          width: 100%;
+        }
+      }
+      @media (max-width: 440px) {
+        .video-transport {
+          grid-template-columns: auto auto minmax(0, 1fr);
+          gap: 6px;
+        }
+        #video-slide-position {
+          grid-column: 1 / -1;
+          text-align: right;
+        }
+      }
+      @media (min-width: 761px) and (max-height: 520px) {
+        #video-preview {
+          width: auto;
+          height: max(140px, calc(100dvh - 320px));
+          max-height: 55dvh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="toasts">
+      <div id="toast-info" role="status" aria-live="polite"></div>
+      <div id="toast-alert" role="alert"></div>
+    </div>
+    <main id="home">
+      <div id="home-header">
+        <h1 data-copy="home.title">Slides</h1>
+        <div id="home-actions">
+          <p id="status" role="status" data-copy="home.connecting">Connecting to CrewX…</p>
+          <button id="import-home" disabled data-copy="home.import">Import PPTX</button>
+        </div>
+      </div>
+      <section id="template-band" aria-labelledby="template-heading">
+        <div id="template-band-head">
+          <h2 id="template-heading" data-copy="home.startHeading">Start a new presentation</h2>
+          <button
+            id="template-toggle"
+            type="button"
+            aria-expanded="true"
+            aria-controls="templates"
+          >
+            Hide templates
+          </button>
+        </div>
+        <div id="templates" aria-label="Sample templates" data-copy-aria-label="home.templatesLabel"></div>
+      </section>
+      <section id="library-section" aria-labelledby="library-heading">
+        <div id="library-header">
+          <div id="library-title">
+            <h2 id="library-heading" data-copy="home.recentHeading">Recent presentations</h2>
+            <span id="deck-count" aria-live="polite"></span>
+          </div>
+          <button id="refresh-list" disabled data-copy="home.reload">Reload</button>
+        </div>
+        <div id="library" aria-label="Recent presentations list" data-copy-aria-label="home.libraryLabel"></div>
+      </section>
+    </main>
+    <section id="workspace" hidden data-format="closed">
+      <div id="toolbar" role="toolbar" aria-label="Slide editing tools" data-copy-aria-label="toolbar.label" data-fit="0">
+        <button id="home-button" class="icon-btn" aria-label="My decks" data-copy-aria-label="menu.home" title="My decks" data-copy-title="menu.home" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5.69l5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg></button>
+        <button data-menu="file" aria-haspopup="menu" aria-expanded="false" data-copy="toolbar.file">File</button>
+        <span class="separator"></span>
+        <button type="button" class="icon-btn" data-command="add-slide" data-hide-at="6" aria-label="New slide" data-copy-aria-label="menu.addSlide" title="New slide" data-copy-title="menu.addSlide"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path transform="scale(.025) translate(0 960)" d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg></button>
+        <button data-command="undo" class="icon-btn" aria-label="Undo" data-copy-aria-label="toolbar.undo" title="Undo" data-copy-title="toolbar.undo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+        <button data-command="redo" class="icon-btn" data-hide-at="6" aria-label="Redo" data-copy-aria-label="toolbar.redo" title="Redo" data-copy-title="toolbar.redo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg></button>
+        <span class="separator" data-hide-at="5"></span>
+        <span class="tool-group" role="group" aria-label="Insert tools" data-copy-aria-label="toolbar.insertTools" data-hide-at="4">
+          <button type="button" class="icon-btn" data-tool="select" aria-pressed="true" aria-label="Select (Esc)" data-copy-aria-label="toolbar.select" title="Select (Esc)" data-copy-title="toolbar.select"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path transform="scale(.025) translate(0 960)" d="m320-410 79-110h170L320-716v306ZM551-80 406-392 240-160v-720l560 440H516l144 309-109 51ZM399-520Z"/></svg></button>
+          <button type="button" class="icon-btn" data-tool="text" aria-pressed="false" aria-label="Text box" data-copy-aria-label="menu.textBox" title="Text box" data-copy-title="menu.textBox"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path transform="scale(.025) translate(0 960)" d="M280-160v-520H80v-120h520v120H400v520H280Zm360 0v-320H520v-120h360v120H760v320H640Z"/></svg></button>
+          <button type="button" class="icon-btn" data-command="image" aria-label="Image" data-copy-aria-label="menu.image" title="Image" data-copy-title="menu.image"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path transform="scale(.025) translate(0 960)" d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm40-80h480L570-480 450-320l-90-120-120 160Zm-40 80v-560 560Z"/></svg></button>
+          <button type="button" class="icon-btn" data-popover="shapes" data-tool-group="shape" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Shapes" data-copy-aria-label="menu.shapes" title="Shapes" data-copy-title="menu.shapes"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path transform="scale(.025) translate(0 960)" d="M600-360ZM320-242q10 1 19.5 1.5t20.5.5q11 0 20.5-.5T400-242v82h400v-400h-82q1-10 1.5-19.5t.5-20.5q0-11-.5-20.5T718-640h82q33 0 56.5 23.5T880-560v400q0 33-23.5 56.5T800-80H400q-33 0-56.5-23.5T320-160v-82Zm40-78q-117 0-198.5-81.5T80-600q0-117 81.5-198.5T360-880q117 0 198.5 81.5T640-600q0 117-81.5 198.5T360-320Zm0-80q83 0 141.5-58.5T560-600q0-83-58.5-141.5T360-800q-83 0-141.5 58.5T160-600q0 83 58.5 141.5T360-400Zm0-200Z"/></svg></button>
+          <span class="split" role="group" aria-label="Line" data-copy-aria-label="menu.lines">
+            <button type="button" class="icon-btn" data-tool="line" data-line-main aria-pressed="false" aria-label="Line" title="Line"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path transform="scale(.025) translate(0 960)" d="M760-80q-50 0-85-35t-35-85q0-14 3-27t9-25L252-652q-12 6-25 9t-27 3q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 14-3 27t-9 25l400 400q12-6 25-9t27-3q50 0 85 35t35 85q0 50-35 85t-85 35Z"/></svg></button>
+            <button type="button" class="split-caret" data-popover="lines" aria-haspopup="menu" aria-expanded="false" aria-label="Line type" data-copy-aria-label="toolbar.lineKind" title="Line type" data-copy-title="toolbar.lineKind"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path transform="scale(.025) translate(0 960)" d="M480-360 280-560h400L480-360Z"/></svg></button>
+          </span>
+        </span>
+        <span class="separator" data-hide-at="4"></span>
+        <button data-menu="insert" data-hide-at="5" aria-haspopup="menu" aria-expanded="false" data-copy="toolbar.insert">Insert</button>
+        <button data-menu="slide" data-hide-at="5" aria-haspopup="menu" aria-expanded="false" data-copy="toolbar.slide">Slide</button>
+        <button data-menu="design" data-hide-at="2" aria-haspopup="menu" aria-expanded="false" data-copy="toolbar.design">Design</button>
+        <span class="separator" data-hide-at="3"></span>
+        <button data-menu="view" data-hide-at="2" aria-haspopup="menu" aria-expanded="false" data-copy="toolbar.view">View</button>
+        <button data-menu="ai" data-hide-at="3" aria-haspopup="menu" aria-expanded="false" data-copy="toolbar.ai">AI help</button>
+        <button data-menu="more" data-show-at="2" class="fit-hide" aria-haspopup="menu" aria-expanded="false" data-copy="toolbar.more">More</button>
+        <span class="spacer"></span>
+        <button id="save-button" data-kind="saved" data-icon="saved" aria-label="Saved" disabled><svg class="save-icon-saved" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM10 17l-3.5-3.5 1.41-1.41L10 14.17 15.18 9l1.41 1.41L10 17z"/></svg><svg class="save-icon-dirty" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg><span id="save-label" data-hide-at="7">Saved</span><span id="save-count" data-hide-at="1"></span></button
+        ><button id="format-toggle" data-hide-at="8" aria-pressed="false" aria-controls="format" aria-label="Format" data-copy-aria-label="toolbar.format" title="Format" data-copy-title="toolbar.format"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg><span class="btn-label" data-hide-at="1" data-copy="toolbar.format">Format</span></button
+        ><button id="video-button" class="pill pill-outline" data-hide-at="8" aria-label="Video preview and settings" data-copy-aria-label="toolbar.video" title="Video preview and settings" data-copy-title="toolbar.video" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v10h16V7H4Zm4 1.5 7 3.5-7 3.5v-7Z"/></svg><span class="btn-label" data-hide-at="1" data-copy="toolbar.videoLabel">Video</span></button
+        ><button id="present-button" class="pill pill-outline" data-hide-at="8" aria-label="Present" data-copy-aria-label="toolbar.present" title="Present" data-copy-title="toolbar.present" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg><span class="btn-label" data-hide-at="1" data-copy="toolbar.present">Present</span></button
+        ><button id="export-button" class="pill pill-tonal" data-hide-at="8" aria-label="Save PPTX" data-copy-aria-label="toolbar.export" title="Save PPTX" data-copy-title="toolbar.export" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg><span class="btn-label" data-hide-at="1" data-copy="toolbar.export">Save PPTX</span></button>
+      </div>
+
+      <div id="menu" role="menu" hidden></div>
+      <div id="popover" role="menu" hidden></div>
+      <div class="editor">
+        <aside id="rail" aria-label="Slide list" data-copy-aria-label="workspace.rail"></aside>
+        <section id="center">
+          <div id="tool-hint" role="status" aria-live="polite" hidden></div>
+          <div id="stage">
+            <div
+              id="canvas"
+              role="group"
+              aria-label="Edit slide directly" data-copy-aria-label="workspace.canvas"
+              tabindex="0"
+            ></div>
+          </div>
+          <p id="hint" data-copy="workspace.hint">
+            Double-click text to edit · Drag to move · Handles to resize · Arrow
+            keys to nudge · Delete to remove
+          </p>
+        </section>
+        <aside id="format" aria-label="Selected element format" data-copy-aria-label="workspace.formatAside" hidden></aside>
+      </div>
+      <section id="video-panel" aria-label="Video preview and export" data-copy-aria-label="video.panel" hidden>
+        <div class="video-main">
+          <div class="video-preview-shell">
+            <div id="video-preview" role="img" aria-label="Video preview" data-copy-aria-label="video.preview"></div>
+          </div>
+          <div class="video-transport" aria-label="Video playback controls" data-copy-aria-label="video.transport">
+            <button id="video-play" type="button" aria-label="Play preview" data-copy-aria-label="video.playAria" data-copy="video.play">Play</button>
+            <output id="video-time" aria-live="off">0:00.0 / 0:00.0</output>
+            <div class="video-timeline">
+              <div id="video-ticks" aria-hidden="true"></div>
+              <input id="video-scrubber" type="range" min="0" max="1" step="1" value="0" aria-label="Video time · slide boundaries marked" data-copy-aria-label="video.scrubber" />
+            </div>
+            <span id="video-slide-position" class="muted" data-copy="video.slideOne">Slide 1</span>
+          </div>
+          <p class="video-note" data-copy="video.playNote">Each slide takes 0.5 seconds to appear, then stays still until the time you set. The preview is not saved.</p>
+        </div>
+        <aside class="video-sidebar" aria-label="Video settings and export" data-copy-aria-label="video.sidebar">
+          <section class="video-card video-timing">
+            <div class="video-card-head">
+              <div><h2 data-copy="video.sceneSettings">Scene settings</h2><p id="video-slide-heading" class="muted" data-copy="video.slideOne">Slide 1</p></div>
+              <span id="video-total-duration" class="video-total" data-copy="video.totalInitial">Total 0:00.0</span>
+            </div>
+            <label for="video-duration"><span data-copy="video.duration">Scene duration (seconds)</span>
+              <input id="video-duration" type="number" inputmode="numeric" min="1" max="30" step="1" value="3" aria-describedby="video-timing-error" />
+            </label>
+            <p id="video-timing-error" class="video-error" role="alert" hidden></p>
+            <label for="video-motion"><span data-copy="video.motion">Entrance effect</span>
+              <select id="video-motion"></select>
+            </label>
+            <p class="video-note" data-copy="video.timingNote">Duration is 1–30 seconds. Scene changes use the usual save and undo flow.</p>
+            <p id="video-limit-note" class="video-error" role="status" hidden></p>
+          </section>
+          <section class="video-card video-export-card">
+            <div class="video-card-head"><h2 data-copy="video.exportHeading">Export MP4</h2><button id="video-refresh" type="button" title="Refresh export status" data-copy-title="video.refreshTitle" data-copy="video.refresh">Refresh</button></div>
+            <p id="video-job-status" role="status" aria-live="polite" data-copy="video.noneStatic">No exported video yet.</p>
+            <div id="video-progress-row" class="video-progress-row" hidden>
+              <progress id="video-progress" max="1" value="0"></progress>
+              <button id="video-cancel" type="button" data-copy="common.cancel">Cancel</button>
+            </div>
+            <button id="video-export" class="primary" type="button" data-copy="video.exportHeading">Export MP4</button>
+            <section id="video-result" class="video-result" aria-label="Completed MP4" data-copy-aria-label="video.resultLabel" hidden>
+              <h3 data-copy="video.resultHeading">Exported file</h3>
+              <p id="video-result-file" class="video-filename"></p>
+              <p id="video-result-spec"></p>
+              <p id="video-result-revision"></p>
+              <p id="video-result-stale" role="status"></p>
+              <button id="video-reveal" type="button" data-copy="video.revealFinder">Show file in Finder</button>
+            </section>
+            <p id="video-unavailable" class="video-error" role="status" hidden></p>
+          </section>
+          <button id="video-close" type="button" data-copy="video.back">Back to editing</button>
+        </aside>
+      </section>
+    </section>
+    <section id="present" hidden>
+      <div class="row">
+        <span data-copy="present.label">Presenting in the App area</span><button id="end-present" data-copy="present.end">End presentation</button>
+      </div>
+      <div id="present-stage"></div>
+      <div id="present-controls">
+        <button id="previous" data-copy="present.previous">← Previous</button><span id="page-number"></span
+        ><button id="next" data-copy="present.next">Next →</button>
+      </div>
+    </section>
+    <dialog id="agent-dialog">
+      <div class="dialog-head">
+        <h2 id="agent-title" data-copy="agent.title">Agent view</h2>
+        <button data-close="agent-dialog" data-copy="common.close">Close</button>
+      </div>
+      <div class="dialog-body">
+        <p data-copy="agent.intro">
+          This is the content and layout last shared. It includes unsaved edits,
+          and this view is not saved. Images are made from the current screen
+          only when requested.
+        </p>
+        <p id="share-status" role="status" aria-live="polite"></p>
+        <label><span data-copy="agent.pick">Choose slide</span><select id="agent-picker"></select></label>
+        <pre id="agent-text" aria-label="Compact view text" data-copy-aria-label="agent.textLabel"></pre>
+        <details>
+          <summary data-copy="agent.detail">
+            Current selection detail / current slide detail if nothing is
+            selected (view JSON)
+          </summary>
+          <pre id="agent-json"></pre>
+        </details>
+        <p class="file-note" data-copy="agent.note">
+          A saved deck is edited with read_layout → read_slide detail →
+          patch_slide. Remote edits to an unsaved screen are not supported. This
+          screen does not send images to the AI automatically.
+        </p>
+        <button id="agent-refresh" data-copy="agent.refresh">Refresh text</button>
+        <button id="snapshot-button" data-copy="agent.snapshot">View current slide image (optional)</button>
+        <p id="image-status"></p>
+        <pre id="preview-path" hidden></pre>
+        <img id="agent-image" alt="PNG of the current slide, as requested" data-copy-alt="agent.imageAlt" hidden />
+      </div>
+    </dialog>
+    <dialog id="result-dialog">
+      <div class="dialog-head">
+        <h2 id="result-title">Result</h2>
+        <button data-close="result-dialog" data-copy="common.close">Close</button>
+      </div>
+      <div class="dialog-body">
+        <p id="result-message"></p>
+        <pre id="result-path"></pre>
+        <div id="result-actions" class="row"></div>
+        <p id="result-action-status" role="status" aria-live="polite"></p>
+      </div>
+    </dialog>
+    <input type="file" id="pptx-file" accept=".pptx" hidden /><input
+      type="file"
+      id="image-file"
+      accept="image/png,image/jpeg,image/webp"
+      hidden
+    />
+    <script data-app></script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "workout-log",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build-ui.mjs && crewx app build .",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "icon": "icon.svg",
+  "manifest_version": "0.3",
+  "name": "relation-map",
+  "display_name": "Relation Map",
+  "version": "0.1.0",
+  "description": "Draw people, organizations, projects and decisions as cards and links, saved as Markdown with a Mermaid diagram.",
+  "_meta": {
+    "dev.crewx": {
+      "definitionVersion": 1,
+      "entry": "ui/index.html",
+      "surfaces": [
+        "inline",
+        "panel"
+      ],
+      "size": {
+        "height": 720
+      },
+      "stateProjection": {
+        "allow": []
+      },
+      "files": {
+        "root": "docs/relation-maps"
+      },
+      "share": {
+        "view": true
+      }
+    }
+  }
+}

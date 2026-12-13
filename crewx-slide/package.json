@@ -1,0 +1,30 @@
+{
+  "name": "crewx-slide",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "crewx app build && node build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "fast-xml-parser": "5.11.2",
+    "fflate": "0.8.3",
+    "pptxgenjs": "4.0.1"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "1.7.5",
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "esbuild": "0.27.7",
+    "jsdom": "26.1.0",
+    "mermaid": "11.12.0",
+    "prettier": "3.8.3",
+    "typescript": "5.9.3",
+    "zod": "3.25.76"
+  },
+  "overrides": {
+    "image-size": "2.0.4"
+  }
+}

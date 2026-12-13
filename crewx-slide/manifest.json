@@ -1,0 +1,28 @@
+{
+  "icon": "icon.svg",
+  "manifest_version": "0.3",
+  "name": "crewx-slide",
+  "display_name": "Slides",
+  "version": "0.1.0",
+  "description": "Edit slides and import or export PPTX",
+  "_meta": {
+    "dev.crewx": {
+      "definitionVersion": 1,
+      "entry": "ui/index.html",
+      "surfaces": [
+        "inline",
+        "panel"
+      ],
+      "size": {
+        "height": 720
+      },
+      "stateProjection": {
+        "allow": [
+          "deckId",
+          "slideId",
+          "revision"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "spreadsheet",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Import XLSX workbooks into an IronCalc view and read cell ranges.",
+  "scripts": {
+    "build": "crewx app build && node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@ironcalc/nodejs": "0.9.1",
+    "@ironcalc/wasm": "0.9.1",
+    "@ironcalc/workbook": "0.9.1",
+    "fflate": "0.8.2",
+    "i18next": "26.4.2",
+    "lucide-react": "1.49.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "17.0.15"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "1.7.5",
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "esbuild": "0.27.7",
+    "exceljs": "^4.4.0",
+    "zod": "3.25.76"
+  }
+}

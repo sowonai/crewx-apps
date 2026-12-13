@@ -1,0 +1,37 @@
+{
+  "manifest_version": "0.3",
+  "name": "spreadsheet",
+  "display_name": "Spreadsheet",
+  "version": "0.2.0",
+  "description": "Import XLSX workbooks into an IronCalc view, review import changes, and read cell ranges with actions.",
+  "icon": "icon.svg",
+  "_meta": {
+    "dev.crewx": {
+      "definitionVersion": 1,
+      "definitionId": "spreadsheet",
+      "entry": "ui/index.html",
+      "surfaces": [
+        "panel"
+      ],
+      "share": {
+        "view": true,
+        "entry": "ui/view.html"
+      },
+      "size": {
+        "height": 720
+      },
+      "stateProjection": {
+        "allow": [
+          "workbookId",
+          "workbookName",
+          "status",
+          "report"
+        ]
+      },
+      "desktopOnly": true,
+      "runtime": {
+        "wasm": true
+      }
+    }
+  }
+}
