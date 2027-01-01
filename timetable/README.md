@@ -1,5 +1,7 @@
 # Timetable
 
+![Timetable showing a circular 24-hour daily plan next to its list of activities](../screenshots/timetable.png)
+
 Edits daily and weekly schedules stored as Markdown. The screen gives people a visual timetable while agent actions manage the same documents.
 
 Example requests:

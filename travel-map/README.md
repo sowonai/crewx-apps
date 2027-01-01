@@ -1,5 +1,7 @@
 # Travel Map
 
+![Travel Planner with a three-day coast trip: budget bar, daily stop list and booking details](../screenshots/travel-map.png)
+
 Plans trips with a schedule, costs, transit choices, photos, and a packing checklist. The screen and agent actions work with trip documents.
 
 Example requests:

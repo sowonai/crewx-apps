@@ -1,5 +1,7 @@
 # CrewX Slide
 
+![Slides editor showing a startup pitch cover slide and the list of nine slides](../screenshots/crewx-slide.png)
+
 Creates and edits slide decks, imports and exports PPTX files, and can render a presentation preview.
 
 Example requests:
