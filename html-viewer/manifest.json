@@ -1,0 +1,48 @@
+{
+  "icon": "icon.svg",
+  "manifest_version": "0.3",
+  "name": "crewx-app-html-viewer",
+  "display_name": "HTML Viewer",
+  "version": "0.9.2",
+  "description": "Shows approved HTML documents. Agents can read finished sticky notes and bounded text from a work-folder document through App actions.",
+  "_meta": {
+    "dev.crewx": {
+      "definitionVersion": 18,
+      "icon": "file-text",
+      "tone": "sky",
+      "entry": "ui/index.html",
+      "runtime": {
+        "htmlDocuments": true,
+        "aiDocumentText": true,
+        "aiScreenCapture": true
+      },
+      "media": {
+        "kinds": [
+          "image",
+          "image-svg"
+        ],
+        "roots": [
+          "docs/wireframe",
+          "docs/architecture",
+          "docs/prototypes"
+        ]
+      },
+      "initialState": {
+        "path": "ui/state.json"
+      },
+      "surfaces": [
+        "inline",
+        "panel"
+      ],
+      "size": {
+        "height": 640
+      },
+      "stateProjection": {
+        "allow": [
+          "documentId",
+          "documentName"
+        ]
+      }
+    }
+  }
+}

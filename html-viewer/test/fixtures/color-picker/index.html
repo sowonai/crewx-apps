@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Color picker (HTML Viewer media fixture)</title>
+<style>
+  body { margin: 0; padding: 16px; font: 13px/1.4 system-ui, sans-serif; }
+  .marks img { width: 32px; height: 32px; }
+</style>
+</head>
+<body>
+<h1>Color picker (fixture)</h1>
+<color-picker></color-picker>
+<div class="marks">
+  <img id="static-raster" src="assets/shared/brand-mark.png" alt="">
+  <img id="static-svg" src="assets/shared/brand-mark.svg" alt="">
+  <button type="button" data-mark="assets/shared/other-mark.svg">Swap</button>
+  <img id="swap-target" src="assets/shared/sample-mark.svg" alt="">
+</div>
+<script src="components/ColorPicker.js"></script>
+<script>
+for (const button of document.querySelectorAll('button[data-mark]')) {
+  button.addEventListener('click', () => { document.getElementById('swap-target').src = button.dataset.mark; });
+}
+</script>
+</body>
+</html>

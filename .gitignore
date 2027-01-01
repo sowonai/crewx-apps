@@ -5,6 +5,7 @@ dist/
 /spreadsheet/ui/index.html
 /timetable/ui/index.html
 /relation-map/ui/index.html
+/html-viewer/ui/index.html
 **/ui/view.html
 package-lock.json
 .DS_Store
