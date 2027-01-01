@@ -1,6 +1,6 @@
 # CrewX Apps
 
-This repository contains six CrewX Apps as reference implementations for new Apps.
+This repository contains seven CrewX Apps as reference implementations for new Apps.
 
 | App | Route | What it does | Good start for |
 |---|---|---|---|
@@ -10,6 +10,7 @@ This repository contains six CrewX Apps as reference implementations for new App
 | `spreadsheet` | actions | Imports workbooks, reviews import changes, and reads cell ranges. | A data review App with a complex local rendering library. |
 | `timetable` | actions | Edits daily and weekly schedules stored as Markdown. | A focused editor that turns structured files into an interactive screen. |
 | `relation-map` | document | Edits a Markdown document containing a Mermaid map of entities and links. | A screen and agent sharing one editable document. |
+| `html-viewer` | actions | Shows approved workspace HTML documents with sticky notes that can be sent to the chat. CrewX 0.9.0 is unsupported; needs a CrewX release that supports its declared permissions and keeps screen-only action restrictions. | A larger App with a sandboxed document frame, Host permissions and screen-only actions. |
 
 Route means how the App's data changes: **document** means the screen and an agent edit a file directly; **actions** means named actions do the work; **static** means a screen without a backend.
 

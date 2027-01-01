@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTML Viewer</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+        --surface: var(--color-background-primary, light-dark(#ffffff, #191b20));
+        --soft: var(--color-background-secondary, light-dark(#f6f7f9, #23262d));
+        --ink: var(--color-text-primary, light-dark(#24272f, #eceef3));
+        --muted: var(--color-text-secondary, light-dark(#646b79, #a5adbc));
+        --line: var(--color-border-primary, light-dark(#e5e7ec, #353a45));
+        --accent: light-dark(#425f8a, #a8c4ef);
+        --selected: light-dark(#edf2f9, #29374b);
+        --danger: light-dark(#b23b3b, #ffaaaa);
+        --panel-top: 52px;
+        background: var(--surface); color: var(--ink);
+      }
+      :root[data-theme="light"], :root.light { color-scheme: light; }
+      :root[data-theme="dark"], :root.dark { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      html, body { width: 100%; min-width: 0; height: 100%; margin: 0; overflow: hidden; }
+      main { position: relative; width: 100%; height: 100%; min-width: 0; }
+      button, input { font: inherit; }
+      button { cursor: pointer; color: inherit; }
+      button:disabled { cursor: default; opacity: .4; }
+      button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+      svg { display: block; flex: none; width: 18px; height: 18px; }
+      #viewer-panel { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+      /* One thin see-through bar: file ▾ | ← → | sticky note | ⋯ | ↻. Opaque only while it is used. */
+      .top-bar { position: absolute; z-index: 7; top: 8px; left: 8px; display: flex; align-items: center; max-width: calc(100% - 16px); height: 34px; padding: 0 1px; border: 1px solid color-mix(in srgb, var(--line) 60%, transparent); border-radius: 9px; background: light-dark(rgba(255,255,255,.72), rgba(25,27,32,.72)); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 1px 6px #25324d0d; transition: background-color .12s ease, box-shadow .12s ease; }
+      .top-bar:hover, .top-bar:focus-within, .top-bar:has([aria-expanded="true"]:not(.bar-toggle)), .top-bar:has([aria-pressed="true"]),
+      #viewer-panel:has(.annotation-editor[data-placing="on"]) #top-bar, #viewer-panel:has(.ae-editor:not([hidden])) #top-bar,
+      #viewer-panel:has(.ae-panel:not([hidden])) #top-bar { background: var(--surface); border-color: var(--line); box-shadow: 0 2px 10px #25324d1a; }
+      .bar-button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12px; white-space: nowrap; }
+      .bar-button:hover:not(:disabled) { background: var(--soft); color: var(--ink); }
+      .bar-button:disabled { opacity: .35; }
+      .bar-button svg { width: 16px; height: 16px; flex: none; }
+      .bar-file { width: auto; min-width: 0; flex: 0 1 auto; gap: 2px; padding: 0 6px 0 8px; color: var(--ink); font-weight: 550; }
+      .bar-chevron { width: 8px !important; height: 8px !important; color: var(--muted); }
+      /* Collapse to the left: the items slide shut and only the toggle (34px square) stays. */
+      .bar-toggle { position: relative; }
+      .bar-toggle svg { transition: transform .15s ease; }
+      .top-bar.is-collapsed .bar-toggle svg { transform: rotate(180deg); }
+      .bar-items { display: flex; align-items: center; min-width: 0; max-width: 640px; overflow: hidden; opacity: 1; visibility: visible; transition: max-width .15s ease, opacity .15s ease, visibility 0s; }
+      .top-bar.is-collapsed { padding: 0; }
+      .top-bar.is-collapsed .bar-items { max-width: 0; opacity: 0; visibility: hidden; transition: max-width .15s ease, opacity .15s ease, visibility 0s linear .15s; }
+      .bar-mini-badge { position: absolute; top: -6px; right: -7px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #d3a923; color: #fff; font-size: 10px; font-weight: 650; line-height: 16px; text-align: center; box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
+      .top-bar:not(.is-collapsed) .bar-mini-badge { display: none; }
+      .bar-tip { position: absolute; z-index: 9; top: 48px; left: 8px; max-width: calc(100% - 16px); padding: 5px 9px; border-radius: 7px; background: #24272f; color: #fff; font-size: 12px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 3px 12px #1825362e; }
+      @media (prefers-reduced-motion: reduce) { .bar-items, .top-bar.is-collapsed .bar-items, .bar-toggle svg { transition: none; } }
+      .bar-note { width: auto; padding: 0 8px; }
+      .bar-note[aria-pressed="true"] { background: var(--selected); color: var(--accent); }
+      .bar-badge { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #d3a923; color: #fff; font-size: 10px; font-weight: 650; line-height: 16px; text-align: center; }
+      .bar-rule { flex: none; width: 1px; height: 16px; margin: 0 3px; background: var(--line); }
+      .bar-menu { position: absolute; z-index: 8; top: 46px; left: 8px; display: flex; flex-direction: column; width: 236px; max-width: calc(100% - 16px); padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 8px 28px #1825361f; }
+      .bar-menu button { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--ink); font-size: 12px; text-align: left; }
+      .bar-menu button:hover:not(:disabled) { background: var(--soft); }
+      .bar-menu button:disabled { opacity: .4; }
+      .bar-menu .menu-reason { margin: -4px 10px 6px 36px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+      .bar-menu svg { width: 16px; height: 16px; color: var(--muted); }
+      .bar-menu small { margin-left: auto; color: var(--muted); font-size: 11px; }
+      .menu-refresh { display: none; }
+      #selected-title { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      #list-toggle { color: var(--ink); font-weight: 550; }
+      #list-toggle[aria-expanded="true"] { background: var(--selected); color: var(--accent); }
+      .icon-button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 7px; min-width: 44px; height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; white-space: nowrap; }
+      .icon-button:hover { background: var(--soft); color: var(--ink); }
+      .icon-button[aria-pressed="true"] { background: var(--selected); color: var(--accent); }
+      #panel-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; flex: none; padding: 4px 12px; border-top: 1px solid var(--line); }
+      .list-keys { flex: 1 1 150px; min-width: 120px; color: var(--muted); font-size: 11px; line-height: 16px; white-space: nowrap; }
+      #clear { flex: 1 1 auto; width: auto; }
+      /* The feedback layer takes no pointer input of its own: in Read the document under it scrolls and clicks; the toolbar, panels and cards opt in. */
+      #annotation-layout { position: absolute; inset: 0; min-width: 0; min-height: 0; overflow: clip; pointer-events: none; }
+      #selection-notice { margin: 0; flex: 0 0 auto; }
+      #accept-selection, #retry-transfer { min-height: 44px; }
+      /* Above the bottom edge and below the feedback toolbar. Notices inform and never take pointer input from the document beneath. */
+      /* Status notices sit just under the top bar, never at the bottom of the reading screen. */
+      #notices { position: absolute; z-index: 6; top: 48px; left: 12px; right: 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+      #notices > * { pointer-events: none; }
+      #notices button { pointer-events: auto; }
+      #error { flex: 0 0 auto; margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--danger); background: var(--surface); box-shadow: 0 2px 9px #25324d14; font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+      /* A work folder message is news, not a failure: neutral, and only as wide as its words. */
+      #error.is-notice { align-self: flex-start; max-width: 100%; box-sizing: border-box; color: inherit; }
+      #retry-open, #copy-link { margin-left: 8px; border: 0; border-radius: 4px; background: transparent; color: inherit; text-decoration: underline; }
+      #selection-notice:empty, #selection-notice:has(> [hidden]) { display: none; }
+      #selection-notice { padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 2px 9px #25324d14; }
+      /* News about the document, not a failure. It has its own strip below the bar: the document starts under it, so nothing is hidden. */
+      #embed-notice { position: absolute; z-index: 5; top: 48px; left: 8px; right: 8px; display: flex; align-items: center; gap: 4px; padding: 0 0 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 12px; line-height: 18px; word-break: keep-all; overflow-wrap: anywhere; }
+      #embed-notice-message { flex: 1; min-width: 0; padding: 6px 0; }
+      #embed-notice-close { flex: none; width: 32px; min-height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 16px; }
+      #viewer-panel.has-embed-notice > #viewer-frame, #viewer-panel.has-embed-notice > .viewer-candidate, #viewer-panel.has-embed-notice > #annotation-layout { top: var(--embed-notice-space); height: calc(100% - var(--embed-notice-space)); }
+      #viewer-frame { display: block; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--surface); }
+      /* The candidate frame of a document being prepared: laid out where the shown frame is, and never shown, focused or clicked. */
+      .viewer-candidate { display: block; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--surface); visibility: hidden; pointer-events: none; }
+      #empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 20px; }
+      .empty-content { max-width: 340px; margin: auto; text-align: center; }
+      .empty-icon { width: 32px; height: 32px; margin: 0 auto 12px; color: var(--muted); stroke-width: 1.25; }
+      #empty-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 22px; }
+      #empty-help { margin: 8px 0 16px; color: var(--muted); font-size: 12px; line-height: 20px; }
+      .text-button { min-height: 44px; max-width: 100%; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 12px; }
+      .text-button:hover { background: var(--soft); }
+      /* Overlays never resize the document: the picker and the backdrop sit on top of the stage. */
+      /* Above the tool rail and footer (z 4, earlier in the DOM) so an open list still catches outside presses there, below the floating tools (z 5). */
+      #panel-backdrop { position: absolute; inset: 0; z-index: 4; background: transparent; }
+      /* The picker stops above the bottom tool group, so hide/restore stays reachable while it is open. */
+      #viewer-side { position: absolute; top: var(--panel-top); bottom: 72px; left: 12px; z-index: 6; display: flex; flex-direction: column; min-height: 0; width: min(312px, calc(100% - 24px)); overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 28px #00000018, 0 2px 6px #0000000c; }
+      #viewer-side header { display: flex; flex: 0 0 48px; align-items: center; gap: 8px; padding: 2px 4px 2px 16px; }
+      #panel-title { margin: 0; font-size: 13px; font-weight: 600; }
+      #count { flex: 1; color: var(--muted); font-size: 11px; text-align: right; white-space: nowrap; }
+      #document-search-row { position: relative; flex: 0 0 auto; margin: 0 12px 8px; }
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      #document-search { display: block; width: 100%; min-width: 0; height: 44px; padding: 8px 44px 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--ink); font-size: 16px; }
+      #document-search::placeholder { color: var(--muted); }
+      #document-search::-webkit-search-cancel-button { -webkit-appearance: none; }
+      #search-clear { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 22px; }
+      #document-list { min-height: 0; overflow: auto; padding: 0 8px 8px; flex: 1 1 auto; overscroll-behavior: contain; }
+      #document-list:empty { display: none; }
+      .group-title { margin: 12px 8px 6px; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+      .document-button { position: relative; display: block; width: 100%; margin: 2px 0; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; text-align: left; font-size: 12px; line-height: 18px; }
+      .document-button:hover { background: var(--soft); }
+      .document-button.is-active { background: var(--selected); }
+      .document-button[aria-current="true"] { background: var(--selected); }
+      .document-button[aria-current="true"]::before { content: ""; position: absolute; top: 12px; bottom: 12px; left: 3px; width: 2px; border-radius: 2px; background: var(--accent); }
+      .document-filename, .document-title, .document-directory { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .document-filename { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 550; }
+      .document-filename + .document-title { margin-top: 3px; color: var(--muted); font-size: 11px; }
+      .document-directory { margin-top: 3px; color: var(--muted); font-size: 10px; }
+      mark { background: light-dark(#fae8a7, #655322); color: inherit; border-radius: 2px; }
+      #list-status { min-height: 0; overflow: auto; padding: 16px; color: var(--muted); font-size: 12px; }
+      #list-status-title { margin: 0; color: var(--ink); font-weight: 600; }
+      #list-status-help { margin: 8px 0 16px; line-height: 20px; }
+      /* While a capture request is in flight, every overlay becomes invisible without moving layout or the frame. */
+      main[data-capturing="true"] #top-bar, main[data-capturing="true"] #bar-menu, main[data-capturing="true"] #bar-tip, main[data-capturing="true"] #notices, main[data-capturing="true"] #embed-notice, main[data-capturing="true"] #viewer-side,
+      main[data-capturing="true"] #panel-backdrop, main[data-capturing="true"] #annotation-layout { visibility: hidden; }
+      [hidden] { display: none !important; }
+      @media (max-width: 600px) {
+        .top-bar { top: 6px; left: 6px; max-width: calc(100% - 12px); }
+        #notices { top: 46px; left: 8px; right: 8px; }
+        #viewer-side { left: 8px; width: calc(100% - 16px); }
+        .list-keys { display: none; }
+      }
+      @media (max-width: 420px) {
+        .bar-label { display: none; }
+        .bar-note { padding: 0 6px; }
+        .bar-menu { top: 44px; left: 6px; }
+      }
+      @media (max-width: 360px) {
+        .bar-refresh-part { display: none; }
+        .menu-refresh { display: flex; }
+      }
+      @media (pointer: coarse) {
+        .top-bar { height: 46px; }
+        .bar-button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+        .bar-note { padding: 0 10px; }
+        .bar-menu, .bar-tip { top: 58px; }
+        .bar-menu button { min-height: 44px; }
+        #notices { top: 58px; }
+        #embed-notice { top: 58px; }
+        #embed-notice-close { width: 44px; min-height: 44px; }
+        .list-keys { display: none; }
+      }
+      /* Work folders: the bar's place switch (original | task) and the picker rows. */
+      .bar-items { max-width: 760px; }
+      .bar-place { display: flex; flex: none; align-items: center; height: 28px; margin: 0 3px 0 2px; padding: 2px; border-radius: 8px; background: var(--soft); }
+      .bar-place button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 5px; min-width: 28px; height: 24px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
+      .bar-place button[aria-current="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px #18253626; }
+      .bar-place #place-folder[aria-current="true"] { background: light-dark(#425f8a, #a8c4ef); color: light-dark(#ffffff, #14233b); }
+      .bar-place #place-name { max-width: clamp(72px, calc(100vw - 470px), 210px); overflow: hidden; text-overflow: ellipsis; }
+      .bar-place svg.folder { width: 14px; height: 14px; }
+      .bar-place svg.chev { width: 8px; height: 8px; }
+      .bar-place button:not([aria-current="true"]) svg.chev { display: none; }
+      .bar-place.is-single { padding: 0; background: none; }
+      .bar-place.is-single button[aria-current="true"] { height: 28px; background: none; box-shadow: none; font-size: 12px; font-weight: 550; }
+      .bar-place.is-single button[aria-current="true"]:hover { background: var(--soft); }
+      .top-bar.is-collapsed.in-folder { border-color: var(--accent); background: var(--selected); }
+      .group-title.is-place { display: flex; gap: 5px; margin: 10px 12px 4px; color: var(--accent); font-size: 11px; letter-spacing: 0; text-transform: none; }
+      .place-row { padding: 7px 12px; }
+      .row-line { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+      .row-line > * { flex: none; margin: 0; }
+      .row-line > .grow { flex: 0 1 auto; }
+      .row-line > .end { margin-left: auto; }
+      .row-line + .row-line { margin-top: 2px; }
+      .row-line small { color: var(--muted); font-size: 11px; }
+      .row-line .document-title { margin: 0; color: var(--muted); font-size: 11px; }
+      .old-tag { padding: 0 5px; border-radius: 5px; background: light-dark(#fbf1d3, #4a3d16); color: light-dark(#775b16, #f0d98a); font-size: 10px; line-height: 16px; }
+      .list-more { display: flex; align-items: center; justify-content: flex-start; gap: 6px; width: 100%; min-height: 36px; margin-top: 4px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; text-align: left; }
+      .list-more svg { width: 9px; height: 9px; }
+      .list-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+      .list-more.is-door { color: var(--accent); font-weight: 550; }
+      .list-more.is-door svg { transform: rotate(-90deg); }
+      .list-more:hover { background: var(--soft); }
+      .list-more.is-active { background: var(--selected); }
+      .list-note { margin: 8px 12px; color: var(--muted); font-size: 12px; line-height: 18px; word-break: keep-all; overflow-wrap: break-word; }
+      #viewer-side.is-places #clear { display: none; }
+      #viewer-side.is-places .list-keys { display: block; flex: 1; padding: 6px 0; line-height: 16px; white-space: normal; }
+      @media (max-width: 560px) { #place-name, #place-folder svg.chev { display: none; } }
+      @media (max-width: 340px) { .has-folder #place-main { display: none; } }
+      @media (pointer: coarse) {
+        .bar-place { height: 44px; padding: 0; }
+        .bar-place button, .bar-place.is-single button[aria-current="true"] { min-width: 44px; height: 44px; }
+        .list-more { min-height: 44px; }
+      }
+      @media (pointer: coarse) and (max-width: 740px) { #place-name, #place-folder svg.chev { display: none; } }
+      @media (pointer: coarse) and (max-width: 540px) { .top-bar .bar-label, .bar-refresh-part { display: none; } .menu-refresh { display: flex; } }
+      @media (pointer: coarse) and (max-width: 440px) { .has-places #history-forward { display: none; } .has-places .bar-rule { margin: 0 1px; } .has-places .bar-place { margin: 0; } }
+      @media (max-width: 360px) { .has-places .bar-rule { margin: 0 1px; } }
+      @media (pointer: coarse) and (max-width: 359px) { .has-folder #place-main { display: none; } }
+      @media (max-height: 220px) {
+        #viewer-side { top: 4px; bottom: 72px; }
+        #panel-backdrop { inset: 0; }
+        #viewer-side header { flex-basis: 44px; }
+        #document-search-row { margin: 0 8px 4px; }
+        #panel-footer { padding: 2px 8px; }
+        #clear { height: 36px; min-height: 36px; }
+        .empty-icon { display: none; }
+      }
+      @media (max-height: 180px) {
+        #viewer-side header { height: 0; flex-basis: 0; padding: 0; }
+        #panel-title, #count { display: none; }
+        #panel-close { position: absolute; top: 4px; right: 4px; z-index: 3; }
+        #list-refresh { position: absolute; top: 4px; right: 48px; z-index: 3; }
+        #document-search-row { margin: 4px 96px 4px 8px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main aria-label="HTML Viewer" class="list-collapsed">
+      <section id="viewer-panel" aria-label="Selected document">
+        <div id="top-bar" class="top-bar" role="toolbar" aria-label="Document tools">
+          <button id="bar-toggle" class="bar-button bar-toggle" type="button" aria-label="Collapse toolbar" title="Collapse toolbar" aria-expanded="true" aria-controls="bar-items">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m15 6-6 6 6 6"/></svg>
+            <span id="bar-mini-badge" class="bar-mini-badge" aria-hidden="true" hidden></span>
+          </button>
+          <div id="bar-items" class="bar-items">
+          <span class="bar-rule" aria-hidden="true"></span>
+          <button id="list-toggle" class="bar-button bar-file" type="button" aria-label="Find file" aria-expanded="false" aria-controls="viewer-side" aria-describedby="bar-tip">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3M9 3h6l6 6v6H9z"/><path d="M15 3v6h6M12 12h6"/></svg>
+            <span id="selected-title">Select a document</span>
+            <svg class="bar-chevron" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 4 4 4 4-4"/></svg>
+          </button>
+          <div id="bar-place" class="bar-place" role="group" aria-label="Where you are viewing" hidden>
+            <button id="place-main" type="button" aria-controls="viewer-side"><span id="place-main-label">Original</span><svg class="chev" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 4 4 4 4-4"/></svg></button>
+            <button id="place-folder" type="button" aria-controls="viewer-side" hidden><svg class="folder" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span id="place-name"></span><svg class="chev" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 4 4 4 4-4"/></svg></button>
+          </div>
+          <span class="bar-rule" aria-hidden="true"></span>
+          <button id="history-back" class="bar-button" type="button" aria-label="Back" title="Back" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m9 14-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-2"/></svg></button>
+          <button id="history-forward" class="bar-button" type="button" aria-label="Forward" title="Forward" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m15 14 5-5-5-5m5 5H9a5 5 0 0 0 0 10h2"/></svg></button>
+          <span class="bar-rule" aria-hidden="true"></span>
+          <button id="bar-note" class="bar-button bar-note" type="button" aria-label="Sticky note" title="Sticky note (N)" aria-pressed="false" disabled>
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h14v10l-4 4H3zM13 17v-4h4"/></svg>
+            <span id="bar-note-label" class="bar-label">Sticky note</span>
+            <span id="bar-badge" class="bar-badge" hidden></span>
+          </button>
+          <span class="bar-rule" aria-hidden="true"></span>
+          <button id="bar-more" class="bar-button" type="button" aria-label="More" title="More" aria-haspopup="menu" aria-expanded="false" aria-controls="bar-menu" disabled>
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><circle cx="4" cy="10" r="1.4"/><circle cx="10" cy="10" r="1.4"/><circle cx="16" cy="10" r="1.4"/></svg>
+          </button>
+          <span class="bar-rule bar-refresh-part" aria-hidden="true"></span>
+          <button id="refresh" class="bar-button bar-refresh-part" type="button" aria-label="Refresh document" title="Refresh document" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 11-1l3 6M4 12l3 6a7 7 0 0 0 11-1"/></svg></button>
+          </div>
+        </div>
+        <div id="bar-tip" class="bar-tip" role="tooltip" hidden></div>
+        <div id="bar-menu" class="bar-menu" role="menu" aria-label="More" hidden>
+          <button id="menu-opinions" type="button" role="menuitem"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h12v9H8l-4 3z"/><path d="M7 8h6M7 11h4"/></svg><span id="menu-opinions-label">Opinions</span><small id="menu-opinions-count"></small></button>
+          <button id="menu-transfer" type="button" role="menuitem" disabled><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h14v9l-4 4H3zM13 17v-4h4"/><path d="M10 6v5M8 9l2 2 2-2"/></svg><span id="menu-transfer-label">Add to chat</span></button>
+          <p id="menu-transfer-reason" class="menu-reason" aria-hidden="true" hidden></p>
+          <button id="menu-marks" type="button" role="menuitem" disabled><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6z"/><circle cx="10" cy="10" r="2.5"/></svg><span id="menu-marks-label">Hide marks</span></button>
+          <button id="menu-refresh" class="menu-refresh" type="button" role="menuitem"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 11-1l3 6M4 12l3 6a7 7 0 0 0 11-1"/></svg><span>Refresh document</span></button>
+        </div>
+        <div id="notices">
+          <p id="error" role="alert" hidden><span id="error-message"></span><button id="copy-link" type="button" hidden>Copy link</button><button id="retry-open" type="button" hidden>Retry</button><button id="retry-transfer" type="button" hidden>Check transfer result again</button></p>
+          <p id="selection-notice"><button id="accept-selection" type="button" hidden>Confirm discard and open new document</button></p>
+        </div>
+        <div id="embed-notice" role="status" hidden><span id="embed-notice-message"></span><button id="embed-notice-close" type="button" aria-label="Close notice">×</button></div>
+        <div id="empty"><div class="empty-content">
+          <svg class="empty-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+          <h1 id="empty-title">Select a document</h1>
+          <p id="empty-help">Browse the workspace documents to start reading.</p>
+          <button id="browse-documents" class="text-button" type="button">Browse documents</button>
+        </div></div>
+        <iframe id="viewer-frame" title="Selected document" sandbox="allow-scripts" hidden></iframe>
+        <section id="annotation-layout" aria-label="Document feedback" hidden>
+        </section>
+      </section>
+      <div id="panel-backdrop" aria-hidden="true" hidden></div>
+      <aside id="viewer-side" role="region" aria-labelledby="panel-title" hidden>
+        <header>
+          <h2 id="panel-title">Documents</h2>
+          <span id="count" role="status" aria-live="polite" aria-atomic="true">0</span>
+          <button id="list-refresh" class="icon-button" type="button" aria-label="Refresh list" title="Refresh list"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 11-1l3 6M4 12l3 6a7 7 0 0 0 11-1"/></svg></button>
+          <button id="panel-close" class="icon-button" type="button" aria-label="Close documents" title="Close documents"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+        </header>
+        <div id="document-search-row" role="search">
+          <label id="search-label" class="sr-only" for="document-search">Search by filename or title</label>
+          <input id="document-search" type="search" placeholder="Search by filename or title" aria-controls="document-list" autocomplete="off" />
+          <button id="search-clear" type="button" aria-label="Clear search" hidden>×</button>
+        </div>
+        <nav id="document-list" aria-label="HTML documents"></nav>
+        <div id="list-status" hidden>
+          <p id="list-status-title"></p><p id="list-status-help" hidden></p>
+          <button id="no-results-clear" class="text-button" type="button" hidden>Clear search</button>
+        </div>
+        <footer id="panel-footer"><span id="list-keys" class="list-keys"></span><button id="clear" class="icon-button" type="button" aria-label="Clear selection" title="Clear selection" disabled>Clear selection</button></footer>
+      </aside>
+    </main>
+    <script type="module" src="./html-viewer.ts"></script>
+  </body>
+</html>

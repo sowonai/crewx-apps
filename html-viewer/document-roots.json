@@ -1,0 +1,6 @@
+{
+  "additionalRoots": [
+    { "path": "docs/architecture", "group": "architecture" },
+    { "path": "docs/prototypes", "group": "wireframe" }
+  ]
+}

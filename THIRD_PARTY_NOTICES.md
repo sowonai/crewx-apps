@@ -5,7 +5,7 @@ The repository's MIT license covers CrewX Apps source authored for this reposito
 ## License notes
 
 - **OK — unmodified dependency, MPL-2.0 file-level copyleft.** `@resvg/resvg-js` 2.6.2 is an external npm dependency used by CrewX Slide; it is not vendored or modified here.
-- **`@crewx/sdk`: free to use in CrewX Apps, not MIT.** Travel Map uses its public npm `./app-ui` export as a build dependency. SowonLabs permits anyone to use the SDK free of charge to build and run CrewX Apps, including commercial Apps, and to distribute the SDK code included in an App as part of that App. The SDK may not be redistributed or sold on its own, and it is provided "as is", without warranty. The npm metadata of 0.9.0 still says `UNLICENSED`; later releases will carry these terms in their own `LICENSE` file.
+- **`@crewx/sdk`: free to use in CrewX Apps, not MIT.** Travel Map and HTML Viewer use its public npm `./app-ui` export as a build dependency. SowonLabs permits anyone to use the SDK free of charge to build and run CrewX Apps, including commercial Apps, and to distribute the SDK code included in an App as part of that App. The SDK may not be redistributed or sold on its own, and it is provided "as is", without warranty. The npm metadata of 0.9.0 still says `UNLICENSED`; later releases will carry these terms in their own `LICENSE` file.
 - **Workout Log illustrations: CC BY-SA 4.0.** The embedded exercise picture block in `workout-log/ui/index.html` comes from Workout Guide and includes vector-traced Everkinetic adaptations. The attribution, source mapping, license, and change description are in `workout-log/PICTURES.md`. This content is not covered by the repository's MIT license.
 
 ## Travel Map
@@ -91,6 +91,26 @@ The App can invoke an FFmpeg executable supplied by the host for optional MP4 ex
 | `jsdom` | 26.1.0 | MIT | Test support |
 | `typescript` | 5.9.3 | Apache-2.0 | Type checking |
 
+## HTML Viewer
+
+All source in `html-viewer/`, including `src/measurement-producer.generated.ts` and `lib/work-folders.ts`, is CrewX-authored and licensed under the MIT license.
+
+| Package | Version | License | Use |
+|---|---:|---|---|
+| `@crewx/sdk` | 0.9.0 | CrewX SDK terms (see License notes) | Screen build uses this npm package; the backend build uses the SDK of the CrewX CLI; tests and type checking use the installed SDK. Generated output is not committed |
+| `@modelcontextprotocol/ext-apps` | 1.7.5 | MIT | App screen integration |
+| `@modelcontextprotocol/sdk` | 1.29.0 | MIT | App protocol support |
+| `@types/jsdom` | 28.0.0 | MIT | Type definitions |
+| `@types/node` | 22.20.8 | MIT | Type definitions |
+| `jsdom` | 28.1.0 | MIT | Test support |
+| `typescript` | 5.9.3 | Apache-2.0 | Type checking |
+| `vite` | 6.4.6 | MIT | Screen build |
+| `vite-plugin-singlefile` | 2.3.4 | MIT | Single-file screen output |
+| `vitest` | 3.2.4 | MIT | Test runner |
+| `zod` | 3.25.76 | MIT | Schema validation |
+
+Tests with a matching CrewX SDK also load its `better-sqlite3` peer dependency (MIT), which is not declared or included here.
+
 ## CrewX host dependencies
 
-The CrewX CLI and shared App builder remain host-supplied. Travel Map declares the public `@crewx/sdk@0.9.0` package for its browser helper import; its license metadata is recorded above.
+The CrewX CLI and shared App builder remain host-supplied. Travel Map and HTML Viewer declare the public `@crewx/sdk@0.9.0` package for their browser helper import; its license metadata is recorded above.
