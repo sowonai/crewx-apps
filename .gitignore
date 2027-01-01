@@ -8,4 +8,5 @@ dist/
 /html-viewer/ui/index.html
 **/ui/view.html
 package-lock.json
+!travel-map/package-lock.json
 .DS_Store

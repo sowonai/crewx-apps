@@ -1,0 +1,74 @@
+# Builds and checks travel-map on every pull request and every push to main.
+# Nothing is uploaded: no artifacts, caches or releases. The job summary gets only the
+# install archive's file name, size and SHA-256.
+name: build-apps
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  travel-map:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.20.0
+
+      - name: Install locked dependencies
+        working-directory: travel-map
+        # --include=dev: the build tools are devDependencies, and npm skips them when NODE_ENV=production.
+        run: npm ci --include=dev --ignore-scripts --no-audit --no-fund
+
+      - name: Build
+        working-directory: travel-map
+        run: npm run build
+
+      - name: Test
+        working-directory: travel-map
+        run: npm test
+
+      - name: Pack install archive (build 1)
+        working-directory: travel-map
+        run: npm run --silent pack | tee "$RUNNER_TEMP/build-1.json"
+
+      - name: Rebuild from a clean export (build 2)
+        run: |
+          rm -rf "$RUNNER_TEMP/rebuild"
+          mkdir -p "$RUNNER_TEMP/rebuild"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/rebuild"
+          cd "$RUNNER_TEMP/rebuild/travel-map"
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm run build
+          npm run --silent pack | tee "$RUNNER_TEMP/build-2.json"
+
+      - name: Compare the two builds and record the archive
+        run: |
+          first=$(node -p "require(process.env.RUNNER_TEMP + '/build-1.json').sha256")
+          second=$(node -p "require(process.env.RUNNER_TEMP + '/build-2.json').sha256")
+          if [ "$first" != "$second" ]; then
+            echo "SHA-256 differs between the two builds: $first and $second" >&2
+            exit 1
+          fi
+          name=$(node -p "require(process.env.RUNNER_TEMP + '/build-1.json').archive.split('/').pop()")
+          size=$(node -p "require(process.env.RUNNER_TEMP + '/build-1.json').size")
+          {
+            echo "### travel-map install archive"
+            echo ""
+            echo "| File | Size (bytes) | SHA-256 |"
+            echo "| --- | ---: | --- |"
+            echo "| $name | $size | $first |"
+            echo ""
+            echo "Two clean builds of this commit produced the same SHA-256."
+          } >> "$GITHUB_STEP_SUMMARY"

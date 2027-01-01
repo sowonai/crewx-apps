@@ -8,7 +8,7 @@ Example requests:
 - Compare the travel time and price of the train and bus for the next stop.
 - Add a packing checklist and mark the items already prepared.
 
-Build and test from this folder with `npm install`, `npm run build`, and `npm test`. The portable tests use empty or fictional state. The CrewX CLI builds the backend; the screen bundle uses the published `@crewx/sdk@0.9.0` package.
+Build and test from this folder with `npm ci --include=dev --ignore-scripts`, `npm run build`, and `npm test`. `npm run pack` writes the install archive to `dist/`. The portable tests use empty or fictional state. The CrewX CLI (`crewx@0.9.0`) builds the backend; the screen bundle uses the published `@crewx/sdk@0.9.0` package. GitHub Actions runs these steps on pull requests and pushes to `main`; it does not run `npm run typecheck`.
 
 Trip documents are stored by the host under `docs/trips/`. `sample/2027-05-14-fictional-weekend.md` is a fictional example and is not runtime data.
 
