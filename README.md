@@ -15,4 +15,6 @@ Route means how the App's data changes: **document** means the screen and an age
 
 To start a new App, copy the closest folder into a CrewX workspace's `apps/<name>/`, then follow its `README.md` and included `SKILL.md`, if present, and rename its manifest, package, server identifiers, capabilities, and data paths. Use the sample files as fictional examples only. Do not copy build output or generated `ui/index.html` files.
 
+Apps listed in `market.json` are built and tested by GitHub Actions (`.github/workflows/build-apps.yml`) on pull requests and pushes to `main`. Each App keeps its own `package-lock.json`, and CI installs with `npm ci --include=dev --ignore-scripts`.
+
 This repo is the only reference source the CrewX app-builder skill uses.
