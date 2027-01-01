@@ -5,14 +5,14 @@ The repository's MIT license covers CrewX Apps source authored for this reposito
 ## License notes
 
 - **OK — unmodified dependency, MPL-2.0 file-level copyleft.** `@resvg/resvg-js` 2.6.2 is an external npm dependency used by CrewX Slide; it is not vendored or modified here.
-- **`@crewx/sdk` 0.9.0: `UNLICENSED` metadata.** Travel Map uses its public npm `./app-ui` export as a build dependency. The npm metadata does not grant a license; review this before publishing.
+- **`@crewx/sdk`: free to use in CrewX Apps, not MIT.** Travel Map uses its public npm `./app-ui` export as a build dependency. SowonLabs permits anyone to use the SDK free of charge to build and run CrewX Apps, including commercial Apps, and to distribute the SDK code included in an App as part of that App. The SDK may not be redistributed or sold on its own, and it is provided "as is", without warranty. The npm metadata of 0.9.0 still says `UNLICENSED`; later releases will carry these terms in their own `LICENSE` file.
 - **Workout Log illustrations: CC BY-SA 4.0.** The embedded exercise picture block in `workout-log/ui/index.html` comes from Workout Guide and includes vector-traced Everkinetic adaptations. The attribution, source mapping, license, and change description are in `workout-log/PICTURES.md`. This content is not covered by the repository's MIT license.
 
 ## Travel Map
 
 | Package | Version | License | Use |
 |---|---:|---|---|
-| `@crewx/sdk` | 0.9.0 | UNLICENSED | Build-time browser App UI helper import; generated output is not committed |
+| `@crewx/sdk` | 0.9.0 | CrewX SDK terms (see License notes) | Build-time browser App UI helper import; generated output is not committed |
 | `@modelcontextprotocol/client` | 2.0.0 | MIT | Build/runtime protocol support |
 | `@modelcontextprotocol/core` | 2.0.0 | MIT | Build/runtime protocol support |
 | `@modelcontextprotocol/ext-apps` | 2.0.3 | MIT | App screen integration |
