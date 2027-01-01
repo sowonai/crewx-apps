@@ -1,5 +1,9 @@
 # Workout Log
 
+![Workout Log during a Push Day session, with exercise pictures and completed sets in kg and reps](../screenshots/workout-log.png)
+
+Exercise pictures: CC BY-SA 4.0, see [PICTURES.md](PICTURES.md).
+
 Builds workout routines, records sets, and keeps a history that an agent can read.
 
 Example requests:

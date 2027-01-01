@@ -1,5 +1,7 @@
 # HTML Viewer
 
+![HTML Viewer showing a volunteer sign-up mockup with a finished sticky note](../screenshots/html-viewer.png)
+
 Shows the HTML reports, mockups and documents of a workspace inside CrewX. A person browses and searches approved documents, pins sticky notes on them and adds the view with its notes to the chat. An agent can open a document and read the finished notes. Documents are never edited.
 
 Example requests:

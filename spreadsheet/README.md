@@ -1,5 +1,7 @@
 # Spreadsheet
 
+![Spreadsheet with an imported garden budget workbook: monthly costs, subtotals and totals](../screenshots/spreadsheet.png)
+
 Imports XLSX workbooks into an IronCalc view, reports import changes, and lets an agent read cell ranges.
 
 Example requests:

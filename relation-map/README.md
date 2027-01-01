@@ -1,5 +1,7 @@
 # Relation Map
 
+![Relation Map linking organizations, people, projects and a decision for a community garden](../screenshots/relation-map.png)
+
 Edits a Markdown document containing a Mermaid diagram of people, organizations, projects, decisions, and their links.
 
 Example requests:

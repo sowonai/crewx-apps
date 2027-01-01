@@ -2,6 +2,14 @@
 
 This repository contains seven CrewX Apps as reference implementations for new Apps.
 
+| | | |
+|---|---|---|
+| [![Travel Planner with a three-day coast trip: budget bar, daily stop list and booking details](screenshots/travel-map.png)](travel-map/)<br>Travel Map | [![Workout Log during a Push Day session, with exercise pictures and completed sets in kg and reps](screenshots/workout-log.png)](workout-log/)<br>Workout Log | [![Slides editor showing a startup pitch cover slide and the list of nine slides](screenshots/crewx-slide.png)](crewx-slide/)<br>CrewX Slide |
+| [![Spreadsheet with an imported garden budget workbook: monthly costs, subtotals and totals](screenshots/spreadsheet.png)](spreadsheet/)<br>Spreadsheet | [![Timetable showing a circular 24-hour daily plan next to its list of activities](screenshots/timetable.png)](timetable/)<br>Timetable | [![Relation Map linking organizations, people, projects and a decision for a community garden](screenshots/relation-map.png)](relation-map/)<br>Relation Map |
+| [![HTML Viewer showing a volunteer sign-up mockup with a finished sticky note](screenshots/html-viewer.png)](html-viewer/)<br>HTML Viewer |  |  |
+
+Workout Log exercise pictures: CC BY-SA 4.0, see [PICTURES.md](workout-log/PICTURES.md).
+
 | App | Route | What it does | Good start for |
 |---|---|---|---|
 | `travel-map` | actions | Plans trips with itineraries, budgets, transit options, and packing lists. | Personal planning with structured files, maps, and several related actions. |
