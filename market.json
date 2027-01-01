@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "apps": [
+    { "path": "travel-map", "appId": "travel-map" }
+  ]
+}
