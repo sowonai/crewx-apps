@@ -28,4 +28,6 @@ The `media.roots` list in `manifest.json` names the image folders. To change the
 
 ## Known host limits
 
-Work folders need git and are not available from a phone. A work-folder document cannot be captured or added to the chat. With the pinned `@crewx/sdk@0.9.0`, `npm run build` succeeds, but `npm test` fails the checks that load the manifest, and `npm run typecheck` reports that `readOnly` and `visibility` are unknown in `server.ts`. CrewX 0.9.0 is unsupported. Build and run this App only with a CrewX release that supports its declared permissions and preserves screen-only action restrictions in the generated backend. The `@crewx/sdk` npm license metadata is `UNLICENSED`, as recorded in the repository's third-party notices.
+Sticky notes are not saved to a file. They are lost when the App is closed or the page is reloaded, so add them to the chat first.
+
+Work folders need git and are not available from a phone. A work-folder document cannot be captured or added to the chat. With the pinned `@crewx/sdk@0.9.0`, `npm run build` succeeds, but `npm test` fails the checks that load the manifest, and `npm run typecheck` reports that `readOnly` and `visibility` are unknown in `server.ts`. CrewX 0.9.0 is unsupported. Build and run this App only with a CrewX release that supports its declared permissions and preserves screen-only action restrictions in the generated backend. The SDK's terms of use are in the repository's third-party notices.
